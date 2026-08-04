@@ -1,0 +1,175 @@
+# Hennings Alternativ Jul — public website
+
+Static marketing + volunteer-signup site for a 56-year-old Oslo Christmas
+charity. Norwegian-language content throughout (all copy, form labels, and
+error messages are in Norwegian — keep it that way in new UI text).
+
+This repo is the **public website only**. It talks to a separate Django/DRF
+backend over HTTP and links out to a separate React admin dashboard; neither
+lives in this repo:
+
+- Backend (API + Django admin) — repo `qr_app` (GitHub: `Darzaguhl/qr_app`,
+  fork remote `Darzaguhl/hennings-alternativ-jul-app`). Exposes
+  `/api/register/`, `/api/token/`, `/api/public/event/`,
+  `/api/oppgave-slots/{id}/signup/`, `/api/x1-signups/`,
+  `/api/password-setup/...`, etc.
+- Admin dashboard — repo `hennings-alternativ-jul-admin` (React/Vite). Linked
+  from the header's "Admin" button via `window.ADMIN_URL`.
+
+When a task needs backend or admin-dashboard changes, that's a different
+repo/checkout — don't go looking for Django or React source in here.
+
+## Stack
+
+Plain HTML/CSS/vanilla JS. **No build step, no bundler, no package.json, no
+test framework, no linter.** Every `<script>` is loaded directly by the
+browser as a `<script src="...">` tag — no modules, no imports, no npm
+dependency of any kind.
+
+## Running / previewing locally
+
+There's nothing to install or build. Serve the directory with any static
+file server so `fetch()` calls and relative paths behave like production
+(don't just double-click the HTML files — `file://` breaks some of this):
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open `http://localhost:4173/index.html` (or `/pamelding.html`,
+`/set-password.html`). A `.claude/launch.json` config named `static-site`
+already runs this on port 4173 for the `run`/preview tooling.
+
+To exercise the signup/login/password-setup flows against a **local**
+backend instead of preprod, temporarily point `js/config.js` at
+`http://localhost:8000` (see Gotchas below) and run the backend from its own
+repo.
+
+There is no test suite. "Testing" a change here means loading the page in a
+browser and clicking through it — see the `run` skill / preview tooling.
+
+## Folder structure
+
+```
+index.html          Single-page marketing site (hero, om oss, tilbud,
+                     vakter, frivillig, sponsorer, gi, kontakt) — all
+                     sections are anchor-linked (#om, #vakter, ...)
+pamelding.html       Volunteer signup form (its own page, linked from
+                     index.html's #frivillig section)
+set-password.html    Lets a volunteer who registered passwordless set a
+                     password afterward, so they can log into the mobile
+                     app. Reached via a link emailed by the backend.
+css/styles.css       One stylesheet for the whole site, organized in
+                     labeled sections (/* ========== Section ========== */)
+                     in the same order as index.html's sections
+js/config.js         Sets window.API_BASE_URL / window.ADMIN_URL. Committed
+                     defaults point at preprod (Render overwrites this file
+                     per-environment at deploy time — see Gotchas)
+js/main.js           index.html only: year stamp, admin link, nav toggle,
+                     newsletter form (currently a stub, no email service
+                     wired up yet)
+js/signup.js         pamelding.html only: loads the active event's
+                     vakter/oppgaver from the public API, live-validates
+                     vakt combinations and X1 eligibility, handles both
+                     anonymous registration and returning-volunteer login,
+                     submits signups
+js/set-password.js   set-password.html only: loads/validates the emailed
+                     token, submits the new password
+images/               Logo, favicons, apple-touch-icon
+```
+
+Each HTML page is self-contained: it loads `css/styles.css` plus only the
+JS file(s) it needs. There's no shared layout/include mechanism — shared
+markup (header, footer) is copy-pasted across pages, so a header/footer
+change usually needs to be applied to all three HTML files by hand.
+
+## Key conventions
+
+- **Design tokens live at the top of `css/styles.css`** (`:root` block —
+  greens, golds, creams, inks, font stacks, radii, shadows). Use the
+  `var(--...)` tokens instead of hardcoding colors/fonts.
+- **CSS is organized in the same order as `index.html`'s sections**, each
+  under a `/* ========== Name ========== */` banner comment, ending with a
+  shared `/* ========== Responsive ========== */` block at the bottom
+  (breakpoints at 900px and 560px). Add new component styles near their
+  related section, not at the end of the file.
+- **Build form/dynamic DOM with `createElement`/`textContent`, never
+  `innerHTML`.** `js/signup.js` renders shift/oppgave titles that come from
+  whoever has admin access on the event — interpolating that into
+  `innerHTML` would make a compromised admin account a stored-XSS vector
+  against every site visitor. This was a deliberate fix (see git history:
+  "Build vakt/oppgave signup options via DOM APIs, not innerHTML") — don't
+  reintroduce `innerHTML` with any string that ultimately originates from
+  the backend/admin.
+  - `js/signup.js`'s comment above `oppgaveSlotOptionEl` states this
+    reasoning explicitly — read it before touching that function.
+- **Form pages (`pamelding.html`, `set-password.html`) share a small class
+  vocabulary**: `.signup-card`, `.signup-intro`, `.signup-fields` /
+  `.signup-field` / `.signup-label` / `.signup-input` / `.signup-hint`,
+  `.signup-status` (`role="status" aria-live="polite"` for async
+  success/error text), `.signup-error`, `.btn` / `.btn-primary` /
+  `.btn-text`. Reuse these instead of inventing new form styling per page.
+- **Error/status text is surfaced from the real backend response**, not
+  generic messages — e.g. `js/signup.js` extracts the first field-specific
+  DRF validation error (`body?.field?.[0]`) and falls back to `body?.detail`
+  or a generic Norwegian string only if neither is present. A backend
+  `ValidationError` raised with a plain string serializes as a **bare JSON
+  array** (`["message"]`), not `{detail: "message"}` — code that parses
+  `/api/x1-signups/` responses has to handle both shapes.
+- **Shift-signup requests are sent sequentially, not with `Promise.all`.**
+  The backend rejects a vakt that would conflict with or complete a run of
+  3 consecutive vakter *already signed up for in this same submission* —
+  parallel requests would race past that check. Keep new multi-request
+  submit flows sequential for the same reason (see the comment above the
+  signup loop in `js/signup.js`).
+- **Vakt-combination rules are validated client-side to grey out invalid
+  options live**, then re-validated server-side (the client-side copy is a
+  UX nicety, not the source of truth — never trust it as the only check).
+  Rules currently mirrored: `ShiftConflict` admin-declared pairs (not
+  derived from time overlap — see the model's docstring on the backend, two
+  shifts can genuinely overlap in time and still be a legal combination),
+  "no 3 consecutive vakter," and the X1 (vaktleder) eligibility rule (≥3
+  distinct vakter total, ≥2 of them with `vakt_number` in 5–10).
+- **Auth tokens on `pamelding.html` are in-memory only** (module-level
+  `let`, never `localStorage`/`sessionStorage`) — this is a one-shot
+  form-fill page, not a maintained session, by design.
+- All user-facing strings are Norwegian (Bokmål), matching the rest of the
+  copy's tone: warm, direct, non-corporate.
+
+## Deploy
+
+Render (static site hosting) builds and deploys this repo directly. Its
+Build Command overwrites `js/config.js` per-environment (preprod vs prod)
+before publishing, which is how the same committed code serves two
+different API backends. There's no CI here — pushing to `main` is the
+deploy trigger (see `js/signup.js`'s top-of-file comment for the exact
+mechanism).
+
+## Gotchas
+
+- **`js/config.js` is committed with preprod URLs as the default/fallback**
+  (`https://hennings-alternativ-jul-api-preprod.onrender.com` /
+  `-admin-preprod.onrender.com`). This is intentional — Render replaces the
+  file at deploy time. When testing locally against a local backend, back
+  the file up first (`cp js/config.js js/config.js.orig`), point it at
+  `http://localhost:8000` / `http://localhost:5173`, test, then restore the
+  backup and confirm `git status --short` shows no diff before committing
+  anything else. Never commit a localhost `config.js`.
+- **No build step means no safety net.** There's no linter, type checker,
+  or test suite to catch a typo'd `getElementById` id or a broken selector
+  — the only way to verify a change works is to actually load the page in
+  a browser and exercise it (fill the form, click through, check the
+  network tab / console for errors).
+- **Shared markup is duplicated, not templated.** The header/footer markup
+  in `index.html`, `pamelding.html`, and `set-password.html` are separate
+  copies. A change to one (e.g. the admin link, the logo, nav items) needs
+  to be checked against the other two — nothing enforces they stay in sync.
+- **`pamelding.html`'s vakt/oppgave picker depends on live data shape from
+  the backend** (`event.shifts`, `event.oppgave_slots`, `event.conflicts`,
+  each shift's `vakt_number`). If the backend's `PublicEventSerializer`
+  changes shape, `js/signup.js`'s rendering and validation logic needs a
+  matching update — there's no shared type contract between the repos.
+- Workflow note from past sessions: this repo pushes **directly to `main`**
+  (no PR process), unlike the backend/admin-dashboard repos which use
+  feature branches + PRs. Keep following that pattern unless told
+  otherwise.
