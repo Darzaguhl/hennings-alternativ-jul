@@ -567,6 +567,28 @@ section[id] {
   border-radius: var(--radius-md);
 }
 .login-box .signup-fields { margin-bottom: 14px; }
+.social-login { margin-top: 18px; }
+.social-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-400);
+}
+.social-login-divider::before,
+.social-login-divider::after { content: ""; flex: 1; height: 1px; background: var(--cream-200); }
+.social-login-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.social-btn {
+  width: 100%;
+  max-width: 300px;
+  background: var(--white);
+  color: var(--ink-900);
+  border: 1.5px solid var(--cream-200);
+}
+.social-btn:hover { border-color: var(--gold-500); }
 
 .signup-x1 { margin-top: 8px; margin-bottom: 8px; }
 
