@@ -73,12 +73,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
+  border: 0;
   border-radius: 999px;
+  font-family: inherit;
   font-weight: 600;
   font-size: 0.95rem;
+  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   white-space: nowrap;
 }
+.btn:disabled { cursor: default; }
 .btn-primary {
   background: var(--gold-500);
   color: var(--green-900);
@@ -91,9 +95,12 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.
 }
 .btn-outline:hover { background: rgba(250, 246, 239, 0.12); }
 .btn-text {
+  background: none;
   color: var(--green-700);
   font-weight: 600;
   padding: 12px 4px;
+  text-align: left;
+  white-space: normal;
 }
 .btn-text:hover { color: var(--gold-600); }
 .btn-lg { padding: 15px 30px; font-size: 1.02rem; }
@@ -466,23 +473,6 @@ section[id] {
   color: var(--gold-600);
   margin-bottom: 10px;
 }
-.signup-vakt-options { display: grid; gap: 16px; }
-
-.signup-shift-group {
-  border: 1.5px solid var(--cream-200);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-}
-.signup-shift-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.signup-shift-title { font-weight: 700; color: var(--green-900); }
-.signup-shift-meta { font-size: 0.88rem; color: var(--ink-600); }
-.signup-shift-slots { display: grid; gap: 10px; }
 
 .oppgave-option {
   display: flex;
@@ -519,6 +509,29 @@ section[id] {
 }
 .badge-critical { background: #fee2e2; color: #b91c1c; }
 .badge-full { background: var(--cream-200); color: var(--ink-600); }
+.badge-only {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cream-100);
+  color: var(--gold-600);
+}
+
+/* An oppgave and, once ticked, the vakter it can be done on */
+.signup-oppgave-header { background: var(--white); }
+.signup-oppgave-header:has(input:checked) { border-color: var(--green-700); }
+.signup-oppgave-vakter {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 6px;
+  padding-left: 18px;
+  border-left: 3px solid var(--cream-200);
+}
+.signup-oppgave-vakter[hidden] { display: none; }
+.signup-oppgave-vakter .signup-vakt-group-title { margin: 6px 0 0; }
 
 .oppgave-experience {
   margin-top: 12px;

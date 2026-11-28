@@ -125,11 +125,16 @@ change usually needs to be applied to all three HTML files by hand.
 - **Vakt-combination rules are validated client-side to grey out invalid
   options live**, then re-validated server-side (the client-side copy is a
   UX nicety, not the source of truth — never trust it as the only check).
-  Rules currently mirrored: `ShiftConflict` admin-declared pairs (not
-  derived from time overlap — see the model's docstring on the backend, two
-  shifts can genuinely overlap in time and still be a legal combination),
-  "no 3 consecutive vakter," and the X1 (vaktleder) eligibility rule (≥3
-  distinct vakter total, ≥2 of them with `vakt_number` in 5–10).
+  The numbers are per-event settings (edited on the admin dashboard's
+  Vakter page, read from the public event API by `readRules`). Rules
+  currently mirrored: `ShiftConflict` admin-declared pairs (not derived
+  from time overlap — see the model's docstring on the backend, two shifts
+  can genuinely overlap in time and still be a legal combination), the most
+  vakter in a row (default 2), the most oppgaver per vakt (default 2),
+  "Hva som helst" (an oppgave with `is_flexible`) being exclusive with
+  specific oppgaver on the same vakt, and X1 (vaktleder) eligibility
+  (default ≥3 distinct vakter total, ≥2 of them with `vakt_number` in
+  5–10). The picker is oppgave-first: tick an oppgave, then its vakter.
 - **Auth tokens on `pamelding.html` are in-memory only** (module-level
   `let`, never `localStorage`/`sessionStorage`) — this is a one-shot
   form-fill page, not a maintained session, by design.

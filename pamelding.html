@@ -47,18 +47,21 @@
       du senere ut at du kan stille på flere, sender du en ny, separat påmelding.
     </p>
 
+    <h3>Oppgaver</h3>
+    <p id="rule-oppgaver">Du kan velge inntil to oppgaver på hver vakt.</p>
+
     <h3>Vaktkombinasjoner som ikke er mulig</h3>
     <p>
-      Av hensyn til din egen velvære er det ikke mulig å melde seg på tre sammenhengende vakter. Det er heller
-      ikke mulig å ta både vakt 6 og vakt 7, eller både vakt 9 og vakt 10 — det gir for lite hvile mellom en
-      nattevakt og en full dagvakt rett etterpå. Slike kombinasjoner blir automatisk avvist ved påmelding.
+      <span id="rule-consecutive">Av hensyn til din egen velvære er det ikke mulig å melde seg på tre sammenhengende vakter.</span>
+      <span id="rule-conflicts">Det er heller ikke mulig å ta både vakt 6 og vakt 7, eller både vakt 9 og vakt 10 — det gir for lite hvile mellom en nattevakt og en full dagvakt rett etterpå.</span>
+      Slike kombinasjoner blir automatisk avvist ved påmelding.
     </p>
 
     <h3>Ledervakt (X1)</h3>
     <p>
       Vakt X1 er ikke en egen tidsbestemt vakt, men en lederoppgave. Du kan melde deg til dette dersom du har
       deltatt som vertskap et tidligere år og ønsker å lede en mindre gruppe av vertskapet gjennom en vakt.
-      Det krever påmelding på minst tre andre vakter, hvorav minst to av dem fra vakt 5–10.
+      <span id="rule-x1">Det krever påmelding på minst tre andre vakter, hvorav minst to av dem fra vakt 5–10.</span>
     </p>
 
     <h3>Nattevaktene</h3>
@@ -86,7 +89,7 @@
   <div class="container" style="max-width: 760px; margin-bottom: 80px;">
     <div class="signup-card" id="signup-card">
       <h3>Meld deg på som frivillig</h3>
-      <p class="signup-intro">Velg hvilke oppgaver du kan tenke deg på hvilke vakter. Du kan velge flere oppgaver på samme vakt, og du kan melde deg på flere vakter.</p>
+      <p class="signup-intro" id="signup-intro-text">Velg hvilke oppgaver du kan tenke deg, og på hvilke vakter.</p>
 
       <div class="login-toggle" id="login-toggle-wrap">
         <button type="button" class="btn btn-text" id="login-toggle-btn">Har du meldt deg på før? Logg inn for å fylle ut automatisk</button>
@@ -127,7 +130,7 @@
             <input type="checkbox" id="signup-x1-checkbox" disabled>
             <div class="oppgave-option-body">
               <div class="oppgave-option-title">Jeg ønsker å være vaktleder (X1)</div>
-              <div class="oppgave-option-meta">Krever påmelding på minst tre andre vakter, hvorav minst to fra vakt 5–10.</div>
+              <div class="oppgave-option-meta" id="x1-requirement">Krever påmelding på minst tre andre vakter, hvorav minst to fra vakt 5–10.</div>
               <div class="oppgave-option-reason" id="x1-reason">Velg minst tre vakter, hvorav to fra vakt 5–10.</div>
             </div>
           </label>
