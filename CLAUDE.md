@@ -134,7 +134,8 @@ change usually needs to be applied to all three HTML files by hand.
   "Hva som helst" (an oppgave with `is_flexible`) being exclusive with
   specific oppgaver on the same vakt, and X1 (vaktleder) eligibility
   (default ≥3 distinct vakter total, ≥2 of them with `vakt_number` in
-  5–10). The picker is oppgave-first: tick an oppgave, then its vakter.
+  5–10). The picker is vakt-first: open a vakt, then tick its
+  oppgaver.
 - **Auth tokens on `pamelding.html` are in-memory only** (module-level
   `let`, never `localStorage`/`sessionStorage`) — this is a one-shot
   form-fill page, not a maintained session, by design.

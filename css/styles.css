@@ -509,29 +509,100 @@ section[id] {
 }
 .badge-critical { background: #fee2e2; color: #b91c1c; }
 .badge-full { background: var(--cream-200); color: var(--ink-600); }
-.badge-only {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 3px 9px;
+/* A vakt opens to show its oppgaver */
+.signup-vakt-group { display: grid; gap: 8px; }
+.signup-vakt-group .signup-vakt-group-title { margin-bottom: 2px; }
+.signup-vakt {
+  border: 1.5px solid var(--cream-200);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease;
+}
+.signup-vakt:hover, .signup-vakt.is-open { border-color: var(--gold-500); }
+.signup-vakt-chosen, .signup-vakt-chosen:hover, .signup-vakt-chosen.is-open { border-color: var(--green-700); }
+.signup-vakt-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.signup-vakt-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.signup-vakt-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; color: var(--green-900); }
+.signup-vakt-time { font-size: 0.85rem; color: var(--ink-600); }
+.signup-vakt-summary { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 55%; }
+.signup-vakt-pick {
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--cream-100);
-  color: var(--gold-600);
+  background: var(--green-700);
+  color: var(--cream-50);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
-
-/* An oppgave and, once ticked, the vakter it can be done on */
-.signup-oppgave-header { background: var(--white); }
-.signup-oppgave-header:has(input:checked) { border-color: var(--green-700); }
-.signup-oppgave-vakter {
+.signup-vakt-unavailable { font-size: 0.78rem; color: var(--ink-400); }
+.signup-vakt-blocked .signup-vakt-main { opacity: 0.55; }
+.signup-vakt-chevron {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--ink-400);
+  border-bottom: 2px solid var(--ink-400);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.signup-vakt.is-open .signup-vakt-chevron { transform: translateY(2px) rotate(225deg); }
+/* Grows from nothing; hidden while closed so it can't be tabbed into. */
+.signup-vakt-panel {
   display: grid;
-  gap: 10px;
-  margin: 10px 0 6px;
-  padding-left: 18px;
-  border-left: 3px solid var(--cream-200);
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.2s ease, visibility 0s linear 0.2s;
 }
-.signup-oppgave-vakter[hidden] { display: none; }
-.signup-oppgave-vakter .signup-vakt-group-title { margin: 6px 0 0; }
+.signup-vakt.is-open .signup-vakt-panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.2s ease; }
+.signup-vakt-panel-inner { min-height: 0; overflow: hidden; padding: 0 16px; }
+.signup-vakt.is-open .signup-vakt-panel-inner { padding-bottom: 16px; }
+.signup-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.signup-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--cream-200);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.signup-chip:hover { border-color: var(--gold-500); background: var(--cream-50); }
+.signup-chip:has(input:checked) { border-color: var(--green-700); background: var(--cream-100); }
+.signup-chip input { width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
+.signup-chip-name { flex: 1; }
+.signup-chip-full { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-400); }
+.signup-chip-disabled { opacity: 0.45; cursor: not-allowed; }
+.signup-chip-disabled:hover { border-color: var(--cream-200); background: none; }
+.signup-vakt-reason { margin-top: 10px; font-size: 0.85rem; color: #b91c1c; }
+.signup-vakt-reason-note { color: var(--ink-600); }
+@media (max-width: 560px) {
+  .signup-card { padding: 28px 18px; }
+  /* Choices get their own line, so the date keeps its width. */
+  .signup-vakt-header { flex-wrap: wrap; row-gap: 8px; padding: 12px; }
+  .signup-vakt-summary { order: 1; flex-basis: 100%; max-width: none; justify-content: flex-start; }
+  .signup-vakt-summary:empty { display: none; }
+  .signup-vakt-panel-inner { padding: 0 12px; }
+  .signup-vakt.is-open .signup-vakt-panel-inner { padding-bottom: 12px; }
+  /* Each choice as wide as its name, so long names don't break mid-word. */
+  .signup-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .signup-chip { flex: 1 1 auto; min-height: 42px; gap: 8px; padding: 6px 10px; font-size: 0.88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-vakt-panel, .signup-vakt.is-open .signup-vakt-panel, .signup-vakt-chevron { transition: none; }
+}
 
 .oppgave-experience {
   margin-top: 12px;

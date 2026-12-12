@@ -1,7 +1,7 @@
 // Volunteer signup form (#frivillig): fetches the current event's vakter
 // (shifts) and its oppgave slots (which oppgave is offered on which vakt,
-// with how much room) from the public API, lets a visitor check off
-// specific (vakt, oppgave) combinations, register with just an email, and
+// with how much room) from the public API, lets a visitor open a vakt and
+// tick the oppgaver they'll do on it, register with just an email, and
 // sign up for each chosen combination in one go. No password -- volunteers
 // don't need one.
 //
@@ -145,7 +145,7 @@ const renderRuleTexts = (shifts, conflicts, hasFlexible) => {
   const flexibleText = hasFlexible
     ? " Er du ikke kresen på en vakt, kan du i stedet velge «Hva som helst» — da får du en oppgave når du møter opp."
     : "";
-  setRuleText("signup-intro-text", limitText + flexibleText);
+  setRuleText("signup-intro-text", `Åpne en vakt og velg oppgaver. ${limitText}${flexibleText}`);
   setRuleText("rule-oppgaver", limitText + flexibleText);
 
   setRuleText(
@@ -172,71 +172,65 @@ const renderRuleTexts = (shifts, conflicts, hasFlexible) => {
   setRuleText("x1-requirement", x1Text);
 };
 
-const oppgaveToggles = () => Array.from(vakterEl.querySelectorAll("input.oppgave-toggle"));
-const vaktBoxes = () => Array.from(vakterEl.querySelectorAll("input.vakt-checkbox"));
+const vaktCards = () => Array.from(vakterEl.querySelectorAll(".signup-vakt"));
+const boxesIn = (card) => Array.from(card.querySelectorAll("input.vakt-checkbox"));
+const allBoxes = () => Array.from(vakterEl.querySelectorAll("input.vakt-checkbox"));
 
-// Greys a choice out (with the reason shown), or makes it available again.
-const setAvailability = (checkbox, reason) => {
-  const option = checkbox.closest(".oppgave-option");
-  checkbox.disabled = Boolean(reason);
-  option.classList.toggle("oppgave-option-disabled", Boolean(reason));
-  const reasonEl = option.querySelector(".oppgave-option-reason");
-  if (reasonEl) {
-    reasonEl.hidden = !reason;
-    reasonEl.textContent = reason || "";
+// Why a vakt with nothing ticked yet can't be chosen, or null. A vakt that
+// already has a choice is never blocked by these.
+const vaktBlockReason = (shiftId, checkedShiftIds) => {
+  if (checkedShiftIds.has(shiftId)) return null;
+  if ([...checkedShiftIds].some((id) => shiftsConflict(shiftId, id))) {
+    return "Kan ikke kombineres med en vakt du har valgt.";
   }
-};
-
-// Why a vakt row can't be ticked right now, or null. `checked` is every ticked
-// vakt row. Two kinds of rule:
-//   the vakt itself -- conflicting vakter and too long runs. A vakt already
-//     ticked under one oppgave can still be ticked under another;
-//   oppgaver per vakt -- once the limit is reached on a vakt, it greys out
-//     under the other oppgaver ("Hva som helst" always stays available).
-const vaktBlockReason = (checkbox, checked, checkedShiftIds) => {
-  const { shiftId } = checkbox.dataset;
-  if (!checkedShiftIds.has(shiftId)) {
-    if ([...checkedShiftIds].some((id) => shiftsConflict(shiftId, id))) {
-      return "Kan ikke kombineres med en valgt vakt.";
-    }
-    if (wouldExceedRun(shiftId, checkedShiftIds)) {
-      return rules.maxConsecutive === 2
-        ? "Ville gitt tre vakter på rad."
-        : `Ville gitt mer enn ${numberWord(rules.maxConsecutive)} vakter på rad.`;
-    }
-    return null;
+  if (wouldExceedRun(shiftId, checkedShiftIds)) {
+    return rules.maxConsecutive === 2
+      ? "Ville gitt tre vakter på rad."
+      : `Ville gitt mer enn ${numberWord(rules.maxConsecutive)} vakter på rad.`;
   }
-  if (!rules.maxOppgaver || checkbox.dataset.flexible === "true") return null;
-  const onThisVakt = checked.filter((cb) => cb.dataset.shiftId === shiftId && cb.dataset.flexible !== "true");
-  if (onThisVakt.length < rules.maxOppgaver) return null;
-  return `Du har allerede valgt ${numberWord(rules.maxOppgaver)} ${
-    rules.maxOppgaver === 1 ? "oppgave" : "oppgaver"
-  } på denne vakten.`;
+  return null;
 };
 
 // Re-run on every change. Nothing already ticked is ever disabled, and a full
-// place stays disabled. An oppgave greys out as a whole when none of its vakter
-// can be ticked.
-const updateVaktAvailability = () => {
-  const boxes = vaktBoxes();
-  const checked = boxes.filter((cb) => cb.checked);
-  const checkedShiftIds = new Set(checked.map((cb) => cb.dataset.shiftId));
+// place stays disabled. Each vakt shows its choices while closed.
+const updateAvailability = () => {
+  const checkedShiftIds = new Set(allBoxes().filter((box) => box.checked).map((box) => box.dataset.shiftId));
 
-  boxes.forEach((checkbox) => {
-    if (checkbox.dataset.full === "true") return; // set once at render time
-    setAvailability(checkbox, checkbox.checked ? null : vaktBlockReason(checkbox, checked, checkedShiftIds));
-  });
+  vaktCards().forEach((card) => {
+    const boxes = boxesIn(card);
+    const chosen = boxes.filter((box) => box.checked);
+    const specific = chosen.filter((box) => box.dataset.flexible !== "true");
+    const blocked = vaktBlockReason(card.dataset.shiftId, checkedShiftIds);
+    const atLimit = Boolean(rules.maxOppgaver) && specific.length >= rules.maxOppgaver;
 
-  oppgaveToggles().forEach((toggle) => {
-    document.getElementById(toggle.dataset.list).hidden = !toggle.checked;
-    if (toggle.dataset.full === "true") return;
-    const open = boxes.filter((cb) => cb.dataset.skillId === toggle.dataset.skillId && cb.dataset.full !== "true");
-    const blocked = !toggle.checked && open.every((cb) => cb.disabled);
-    const reason =
-      open.length === 1 && blocked
-        ? vaktBlockReason(open[0], checked, checkedShiftIds)
-        : "Ingen av vaktene kan kombineres med det du har valgt.";
-    setAvailability(toggle, blocked ? reason : null);
+    boxes.forEach((box) => {
+      // "Hva som helst" stays open at the limit: it replaces the others.
+      const overLimit = atLimit && box.dataset.flexible !== "true";
+      box.disabled = !box.checked && (box.dataset.full === "true" || Boolean(blocked) || overLimit);
+      box.closest(".signup-chip").classList.toggle("signup-chip-disabled", box.disabled);
+    });
+
+    card.classList.toggle("signup-vakt-blocked", Boolean(blocked));
+    card.classList.toggle("signup-vakt-chosen", chosen.length > 0);
+
+    const reason = card.querySelector(".signup-vakt-reason");
+    const limitNote = atLimit
+      ? `Du har valgt ${numberWord(rules.maxOppgaver)} ${rules.maxOppgaver === 1 ? "oppgave" : "oppgaver"} på denne vakten.`
+      : "";
+    reason.textContent = blocked || limitNote;
+    reason.hidden = !reason.textContent;
+    reason.classList.toggle("signup-vakt-reason-note", !blocked);
+
+    const summary = card.querySelector(".signup-vakt-summary");
+    summary.replaceChildren(...chosen.map((box) => textEl("span", "signup-vakt-pick", box.dataset.name)));
+    if (!chosen.length) {
+      const full = boxes.every((box) => box.dataset.full === "true");
+      if (full) summary.appendChild(textEl("span", "badge-full", "Fullt"));
+      else if (blocked) summary.appendChild(textEl("span", "signup-vakt-unavailable", "Kan ikke velges"));
+    }
+
+    const experience = card.querySelector(".oppgave-experience");
+    if (experience) experience.hidden = !chosen.length;
   });
 
   updateX1Eligibility(checkedShiftIds);
@@ -279,7 +273,7 @@ const textEl = (tag, className, text) => {
   return el;
 };
 
-const experienceEl = (slot) => {
+const experienceEl = (shift) => {
   const experience = document.createElement("div");
   experience.className = "oppgave-experience";
   experience.hidden = true;
@@ -293,7 +287,7 @@ const experienceEl = (slot) => {
     label.className = "oppgave-experience-option";
     const radio = document.createElement("input");
     radio.type = "radio";
-    radio.name = `exp-${slot.id}`;
+    radio.name = `exp-${shift.id}`;
     radio.value = value;
     label.append(radio, text);
     experience.appendChild(label);
@@ -306,142 +300,87 @@ const experienceEl = (slot) => {
   return experience;
 };
 
-// One choosable row: a checkbox, a title (with badges), a line of detail and
-// room for the reason it's unavailable.
-const optionEl = ({ checkbox, title, badges, meta }) => {
-  const label = document.createElement("label");
-  label.className = "oppgave-option";
-  label.appendChild(checkbox);
+const oppgaveName = (slot) => (slot.is_flexible ? "Hva som helst" : slot.skill_name);
 
-  const body = document.createElement("div");
-  body.className = "oppgave-option-body";
-  const titleRow = textEl("div", "oppgave-option-title", title);
-  badges.forEach(([className, text]) => titleRow.appendChild(textEl("span", className, text)));
-  body.appendChild(titleRow);
-  if (meta) body.appendChild(textEl("div", "oppgave-option-meta", meta));
-  const reason = textEl("div", "oppgave-option-reason", "");
-  reason.hidden = true;
-  body.appendChild(reason);
-
-  label.appendChild(body);
-  return label;
-};
-
-const shiftTimeText = (shift) => `${formatDate(shift.date)} · ${formatTimeRange(shift)}`;
-
-// A vakt under an oppgave. Its value is the oppgave *slot* id -- what gets
+// One oppgave on one vakt. Its value is the oppgave *slot* id -- what gets
 // signed up for.
-const vaktOptionEl = (slot, shift) => {
+const chipEl = (slot, shift) => {
+  const label = document.createElement("label");
+  label.className = "signup-chip";
+
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.className = "vakt-checkbox";
   checkbox.value = slot.id;
   checkbox.dataset.shiftId = shift.id;
-  checkbox.dataset.skillId = slot.skill;
   checkbox.dataset.flexible = Boolean(slot.is_flexible);
   checkbox.dataset.critical = shift.is_critical;
   checkbox.dataset.full = slot.is_full;
+  checkbox.dataset.name = oppgaveName(slot);
   checkbox.disabled = slot.is_full;
 
-  const badges = [];
-  if (shift.is_critical) badges.push(["badge-critical", "Krever erfaring"]);
-  if (slot.is_full) badges.push(["badge-full", "Fullt"]);
-  const label = optionEl({ checkbox, title: shift.title, badges, meta: shiftTimeText(shift) });
-  label.dataset.slotId = slot.id;
-  if (slot.is_full) label.classList.add("oppgave-option-disabled");
-  if (shift.is_critical) label.querySelector(".oppgave-option-body").appendChild(experienceEl(slot));
+  label.append(checkbox, textEl("span", "signup-chip-name", oppgaveName(slot)));
+  if (slot.is_full) label.appendChild(textEl("span", "signup-chip-full", "Fullt"));
   return label;
 };
 
-// An oppgave: tick it to open the list of vakter it exists on.
-const oppgaveEl = (oppgave) => {
-  const wrapper = document.createElement("div");
-  wrapper.className = "signup-oppgave";
-  const listId = `oppgave-vakter-${oppgave.skillId}`;
+// A vakt: a row that opens to show the oppgaver on it.
+const vaktEl = (shift, slots) => {
+  const card = document.createElement("div");
+  card.className = "signup-vakt";
+  card.dataset.shiftId = shift.id;
+  const panelId = `vakt-panel-${shift.id}`;
 
-  const toggle = document.createElement("input");
-  toggle.type = "checkbox";
-  toggle.className = "oppgave-toggle";
-  toggle.dataset.skillId = oppgave.skillId;
-  toggle.dataset.flexible = oppgave.flexible;
-  toggle.dataset.list = listId;
-  toggle.dataset.name = oppgave.flexible ? "Hva som helst" : oppgave.name;
-  toggle.setAttribute("aria-controls", listId);
+  const header = document.createElement("button");
+  header.type = "button";
+  header.className = "signup-vakt-header";
+  header.setAttribute("aria-expanded", "false");
+  header.setAttribute("aria-controls", panelId);
 
-  const full = oppgave.entries.every(({ slot }) => slot.is_full);
-  toggle.dataset.full = full;
-  toggle.disabled = full;
+  const main = textEl("span", "signup-vakt-main", "");
+  const title = textEl("span", "signup-vakt-title", shift.title);
+  if (shift.is_critical) title.appendChild(textEl("span", "badge-critical", "Krever erfaring"));
+  main.append(title, textEl("span", "signup-vakt-time", `${formatDate(shift.date)} · ${formatTimeRange(shift)}`));
+  header.append(main, textEl("span", "signup-vakt-summary", ""), textEl("span", "signup-vakt-chevron", ""));
 
-  const only = oppgave.entries.length === 1 ? oppgave.entries[0].shift : null;
-  const where = only ? `Kun på ${only.title} (${shiftTimeText(only)})` : `${oppgave.entries.length} vakter`;
-  const about = oppgave.flexible
-    ? `${oppgave.name !== "Hva som helst" ? `${oppgave.name}. ` : ""}Du får en oppgave når du møter opp. `
-    : "";
+  const panel = textEl("div", "signup-vakt-panel", "");
+  panel.id = panelId;
+  const inner = textEl("div", "signup-vakt-panel-inner", "");
+  const reason = textEl("p", "signup-vakt-reason", "");
+  reason.hidden = true;
+  const chips = textEl("div", "signup-chips", "");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", `Oppgaver på ${shift.title}`);
+  slots.forEach((slot) => chips.appendChild(chipEl(slot, shift)));
+  inner.append(chips, reason);
+  if (shift.is_critical) inner.appendChild(experienceEl(shift));
+  panel.appendChild(inner);
 
-  const badges = [];
-  if (only) badges.push(["badge-only", "Kun én vakt"]);
-  if (full) badges.push(["badge-full", "Fullt"]);
-  const header = optionEl({ checkbox: toggle, title: toggle.dataset.name, badges, meta: about + where });
-  header.classList.add("signup-oppgave-header");
-  if (full) header.classList.add("oppgave-option-disabled");
-  wrapper.appendChild(header);
-
-  const list = document.createElement("div");
-  list.className = "signup-oppgave-vakter";
-  list.id = listId;
-  list.hidden = true;
-  let phase = null;
-  oppgave.entries.forEach(({ slot, shift }) => {
-    const label = phaseForShift(shift);
-    if (label !== phase) {
-      phase = label;
-      list.appendChild(textEl("h5", "signup-vakt-group-title", label));
-    }
-    list.appendChild(vaktOptionEl(slot, shift));
+  header.addEventListener("click", () => {
+    const open = card.classList.toggle("is-open");
+    header.setAttribute("aria-expanded", String(open));
   });
-  wrapper.appendChild(list);
-  return wrapper;
-};
 
-const showExperience = (box) => {
-  const panel = box.closest(".oppgave-option").querySelector(".oppgave-experience");
-  if (panel) panel.hidden = !box.checked;
-};
-
-const untickVakt = (box) => {
-  box.checked = false;
-  showExperience(box);
-};
-
-const onOppgaveToggle = (toggle) => {
-  if (!toggle.checked) {
-    vaktBoxes()
-      .filter((box) => box.dataset.skillId === toggle.dataset.skillId)
-      .forEach(untickVakt);
-  }
-  updateVaktAvailability();
+  card.append(header, panel);
+  return card;
 };
 
 // On one vakt the choice is either specific oppgaver or "Hva som helst":
-// ticking one kind clears the other on that vakt. An oppgave left without any
-// vakt that way is closed again, so it doesn't block sending the form.
-const onVaktChange = (box) => {
-  showExperience(box);
+// ticking one kind clears the other on that vakt.
+const onOppgaveChange = (box) => {
   if (box.checked) {
-    const cleared = vaktBoxes().filter(
-      (other) =>
-        other.checked &&
-        other.dataset.shiftId === box.dataset.shiftId &&
-        other.dataset.flexible !== box.dataset.flexible
-    );
-    cleared.forEach(untickVakt);
-    cleared.forEach(({ dataset }) => {
-      if (vaktBoxes().some((other) => other.checked && other.dataset.skillId === dataset.skillId)) return;
-      const toggle = oppgaveToggles().find((t) => t.dataset.skillId === dataset.skillId);
-      if (toggle) toggle.checked = false;
-    });
+    boxesIn(box.closest(".signup-vakt"))
+      .filter((other) => other.dataset.flexible !== box.dataset.flexible)
+      .forEach((other) => (other.checked = false));
   }
-  updateVaktAvailability();
+  updateAvailability();
+};
+
+const closeAllVakter = () => {
+  vaktCards().forEach((card) => {
+    card.classList.remove("is-open");
+    card.querySelector(".signup-vakt-header").setAttribute("aria-expanded", "false");
+  });
 };
 
 const renderVakter = (shifts, oppgaveSlots, conflicts) => {
@@ -454,39 +393,42 @@ const renderVakter = (shifts, oppgaveSlots, conflicts) => {
   // Every vakt of the event in order, as the backend counts "in a row" --
   // including any with no oppgave on it.
   const chronological = (a, b) => `${a.date}T${a.start_time}`.localeCompare(`${b.date}T${b.start_time}`);
-  orderedShiftIds = [...shifts].sort(chronological).map((shift) => String(shift.id));
+  const ordered = [...shifts].sort(chronological);
+  orderedShiftIds = ordered.map((shift) => String(shift.id));
 
-  const oppgaver = new Map();
+  const slotsByShift = new Map();
   oppgaveSlots.forEach((slot) => {
-    const shift = shiftsById[slot.shift];
-    if (!shift) return;
-    if (!oppgaver.has(slot.skill)) {
-      oppgaver.set(slot.skill, { skillId: slot.skill, name: slot.skill_name, flexible: Boolean(slot.is_flexible), entries: [] });
-    }
-    oppgaver.get(slot.skill).entries.push({ slot, shift });
+    if (!slotsByShift.has(slot.shift)) slotsByShift.set(slot.shift, []);
+    slotsByShift.get(slot.shift).push(slot);
   });
+  renderRuleTexts(shifts, conflicts, oppgaveSlots.some((slot) => slot.is_flexible));
 
-  const list = [...oppgaver.values()].sort(
-    (a, b) => Number(a.flexible) - Number(b.flexible) || a.name.localeCompare(b.name, "no")
-  );
-  renderRuleTexts(shifts, conflicts, list.some((o) => o.flexible));
-
-  if (!list.length) {
+  // A vakt with no oppgave on it has nothing to sign up for.
+  const offered = ordered.filter((shift) => slotsByShift.has(shift.id));
+  if (!offered.length) {
     vakterEl.appendChild(textEl("p", "signup-empty", "Ingen vakter er lagt ut ennå — sjekk tilbake snart."));
     return;
   }
 
-  list.forEach((oppgave) => {
-    oppgave.entries.sort((a, b) => chronological(a.shift, b.shift));
-    vakterEl.appendChild(oppgaveEl(oppgave));
+  let phase = null;
+  let group = null;
+  offered.forEach((shift) => {
+    const label = phaseForShift(shift);
+    if (label !== phase) {
+      phase = label;
+      group = textEl("div", "signup-vakt-group", "");
+      group.appendChild(textEl("h4", "signup-vakt-group-title", label));
+      vakterEl.appendChild(group);
+    }
+    // "Hva som helst" last, the rest alphabetically.
+    const slots = slotsByShift
+      .get(shift.id)
+      .sort((a, b) => Number(a.is_flexible) - Number(b.is_flexible) || a.skill_name.localeCompare(b.skill_name, "no"));
+    group.appendChild(vaktEl(shift, slots));
   });
 
-  oppgaveToggles().forEach((toggle) => toggle.addEventListener("change", () => onOppgaveToggle(toggle)));
-  vaktBoxes().forEach((checkbox) => checkbox.addEventListener("change", () => onVaktChange(checkbox)));
-
-  // Replaces the static placeholder hint in the HTML with the real count now
-  // that shiftsById is populated.
-  updateVaktAvailability();
+  allBoxes().forEach((box) => box.addEventListener("change", () => onOppgaveChange(box)));
+  updateAvailability();
 };
 
 const loadEvent = async () => {
@@ -667,16 +609,9 @@ formEl.addEventListener("submit", async (event) => {
   event.preventDefault();
   statusEl.textContent = "";
 
-  const selectedSlotBoxes = vaktBoxes().filter((box) => box.checked);
-  const withoutVakt = oppgaveToggles().filter(
-    (toggle) => toggle.checked && !selectedSlotBoxes.some((box) => box.dataset.skillId === toggle.dataset.skillId)
-  );
-  if (withoutVakt.length) {
-    statusEl.textContent = `Velg minst én vakt for ${withoutVakt.map((t) => `«${t.dataset.name}»`).join(" og ")}.`;
-    return;
-  }
+  const selectedSlotBoxes = allBoxes().filter((box) => box.checked);
   if (!selectedSlotBoxes.length) {
-    statusEl.textContent = "Velg minst én oppgave og en vakt.";
+    statusEl.textContent = "Velg minst én vakt, og hvilke oppgaver du vil ha der.";
     return;
   }
 
@@ -695,9 +630,9 @@ formEl.addEventListener("submit", async (event) => {
     const isCritical = checkbox.dataset.critical === "true";
     if (!isCritical) return { slotId, body: {} };
 
-    const option = checkbox.closest(".oppgave-option");
-    const experienceAnswer = option.querySelector(`input[name="exp-${slotId}"]:checked`);
-    const notes = option.querySelector(".oppgave-experience-notes");
+    const card = checkbox.closest(".signup-vakt");
+    const experienceAnswer = card.querySelector(`input[name="exp-${checkbox.dataset.shiftId}"]:checked`);
+    const notes = card.querySelector(".oppgave-experience-notes");
     return {
       slotId,
       body: {
@@ -828,7 +763,7 @@ formEl.addEventListener("submit", async (event) => {
         ? "Takk! Opplysningene og påmeldingen din er oppdatert."
         : "Takk for at du melder deg! Sjekk e-posten din for en lenke til å sette et passord, så kan du logge inn i appen og se oppgavene dine. Du får også beskjed nærmere jul.";
       formEl.reset();
-      vakterEl.querySelectorAll(".oppgave-experience").forEach((panel) => (panel.hidden = true));
+      closeAllVakter();
       // reset() restores values but not the disabled attribute we set on
       // login, and clears the email value along with everything else --
       // put it back so a still-logged-in visitor doesn't see a blank,
@@ -836,7 +771,7 @@ formEl.addEventListener("submit", async (event) => {
       if (isLoggedIn) document.getElementById("signup-email").value = email;
       // reset() doesn't fire change events, so re-run explicitly -- otherwise
       // vakter disabled by the just-submitted selection would stay disabled.
-      updateVaktAvailability();
+      updateAvailability();
     } else if (isLoggedIn) {
       const parts = [];
       if (failures.length) parts.push(`${failures.length} av ${signups.length} oppgaver kunne ikke registreres. ${reasons}`);
