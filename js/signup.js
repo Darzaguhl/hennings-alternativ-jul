@@ -464,44 +464,10 @@ loginToggleBtn.addEventListener("click", () => {
   loginBox.hidden = !loginBox.hidden;
 });
 
-// ---- Google / Microsoft sign-in (see js/social-login.js) ----
-const socialBox = document.getElementById("social-login");
-const socialGoogleEl = document.getElementById("social-google");
-const socialMicrosoftBtn = document.getElementById("social-microsoft");
-let socialProviders = {};
-let googleButtonRendered = false;
-
-// The Google button is drawn (and Google's script loaded) only once the
-// visitor opens the login box -- ordinary visitors never touch it.
-const renderGoogleIfNeeded = () => {
-  if (googleButtonRendered || loginBox.hidden || !socialProviders.google) return;
-  googleButtonRendered = true;
-  SocialLogin.renderGoogleButton(socialGoogleEl, socialProviders.google.client_id, (idToken) =>
-    socialLogin(async () => idToken, "google")
-  ).then((ok) => {
-    if (!ok) googleButtonRendered = false;
-  });
-};
-
-SocialLogin.loadProviders().then((providers) => {
-  socialProviders = providers;
-  if (!providers.google && !providers.microsoft) return;
-  socialBox.hidden = false;
-  socialGoogleEl.hidden = !providers.google;
-  socialMicrosoftBtn.hidden = !providers.microsoft;
-  renderGoogleIfNeeded();
-});
-
-loginToggleBtn.addEventListener("click", renderGoogleIfNeeded);
-
-socialMicrosoftBtn.addEventListener("click", () =>
-  socialLogin(() => SocialLogin.microsoftSignIn(socialProviders.microsoft.client_id), "microsoft")
-);
-
-// Shared by every way of logging in (password, Google, Microsoft): given a
-// valid access token, load the volunteer's profile into the form and switch
-// the page into "returning volunteer" mode. `created` is true when a social
-// sign-in just made a brand-new account, whose profile is still blank.
+// Given a valid access token, load the volunteer's profile into the form and
+// switch the page into "returning volunteer" mode. `created` is true when a
+// social sign-in just made a brand-new account, whose profile is still blank
+// (only the password login exists for now; the Azure sign-in will use this too).
 const completeLogin = async (accessToken, created = false) => {
   authAccessToken = accessToken;
 
@@ -543,35 +509,6 @@ const resetLogin = () => {
   isLoggedIn = false;
   authAccessToken = null;
   loggedInUserId = null;
-};
-
-// Google / Microsoft: getToken() runs the provider's sign-in and resolves
-// with an ID token, which the backend verifies and swaps for our JWT. A new
-// e-mail gets a volunteer account created on the spot.
-const socialLogin = async (getToken, provider) => {
-  loginStatusEl.textContent = "";
-  socialMicrosoftBtn.disabled = true;
-  try {
-    const idToken = await getToken();
-    const response = await fetch(`${API_BASE_URL}/api/auth/social/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, id_token: idToken }),
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(SocialLogin.errorMessage(body && body.code));
-    await completeLogin(body.access, body.created);
-  } catch (err) {
-    if (err.code === "cancelled") return; // closed the popup -- nothing to say
-    console.error("Error with social login", err);
-    resetLogin();
-    loginStatusEl.textContent =
-      err.code === "popup_blocked"
-        ? "Kunne ikke åpne innloggingen. Tillat popup-vinduer og prøv igjen."
-        : err.message || "Kunne ikke logge inn.";
-  } finally {
-    socialMicrosoftBtn.disabled = false;
-  }
 };
 
 loginSubmitBtn.addEventListener("click", async () => {
