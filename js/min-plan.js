@@ -119,14 +119,51 @@ const feedbackBox = (placement) => {
   return box;
 };
 
+// The practical jobs (arbeidspakker) this volunteer is part of on this vakt: what each is, its tasks in order with
+// the instructions, and what has been done. A leader ticks tasks off; nothing here changes them.
+const workItem = (work) => {
+  const item = el("article", "plan-work-item");
+  const details = [];
+  if (work.area) details.push(work.area);
+  if (work.whole_vakt) details.push("hele vakten");
+  if (work.vakter.length > 1) details.push(`går over ${work.vakter.join(" → ")}`);
+  if (work.due_time) details.push(`ferdig innen ${clock(work.due_time)}`);
+  item.append(el("p", "plan-work-title", work.title));
+  if (details.length > 0) item.append(el("p", "plan-meta", details.join(" · ")));
+  if (work.description) item.append(el("p", "plan-work-text", work.description));
+  if (work.tasks.length > 0) {
+    const list = el("ul", "plan-tasks");
+    work.tasks.forEach((task) => {
+      const row = el("li", task.done ? "plan-task plan-task-done" : "plan-task");
+      const mark = el("span", "plan-task-mark", task.done ? "✓" : "○");
+      mark.setAttribute("aria-label", task.done ? "Gjort" : "Ikke gjort ennå");
+      const body = el("span", "plan-task-body");
+      body.append(el("span", "plan-task-title", task.title));
+      if (task.instructions) body.append(el("span", "plan-task-note", task.instructions));
+      row.append(mark, body);
+      list.append(row);
+    });
+    item.append(list);
+  }
+  return item;
+};
+
+const workSection = (placement) => {
+  const section = el("div", "plan-work");
+  section.append(el("h4", "plan-work-heading", "Praktiske jobber på denne vakten"));
+  placement.work.forEach((work) => section.append(workItem(work)));
+  return section;
+};
+
 const placementCard = (placement) => {
   const card = el("article", "plan-item");
   card.append(
     el("p", "plan-when", `${dayText(placement.date)} · ${clock(placement.start_time)}–${clock(placement.end_time)}`),
     el("p", "plan-oppgave", placement.skill_name),
-    el("p", "plan-meta", placement.shift_title),
-    feedbackBox(placement)
+    el("p", "plan-meta", placement.shift_title)
   );
+  if (placement.work && placement.work.length > 0) card.append(workSection(placement));
+  card.append(feedbackBox(placement));
   return card;
 };
 
