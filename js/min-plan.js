@@ -1,0 +1,162 @@
+// «Min plan»: where a volunteer has been told they are placed, and a way to send the planners a message
+// about it. Reached from the link in the «Din plassering» e-mail (see backend api/plan_link.py): the secret
+// token is in the #fragment, so it is never sent to a server or written in a log. It is not a login. It can
+// show this one person's published placements and send feedback about them, nothing else. The token stays in
+// the address (so a reload or a bookmark keeps working) and is never stored anywhere else.
+//
+// Everything below is built with createElement/textContent: vakt and oppgave names come from whoever has
+// admin access on the event, so they are never put in innerHTML (see the comment above oppgaveSlotOptionEl
+// in signup.js).
+const API_BASE_URL = window.API_BASE_URL;
+
+const titleEl = document.getElementById("plan-title");
+const introEl = document.getElementById("plan-intro");
+const errorEl = document.getElementById("plan-error");
+const listEl = document.getElementById("plan-list");
+const noteEl = document.getElementById("plan-note");
+
+const token = window.location.hash.replace(/^#/, "");
+const MAX_MESSAGE = 1000;
+
+const authHeaders = () => ({ Authorization: `PlanLink ${token}` });
+
+const showError = (message) => {
+  introEl.hidden = true;
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+};
+
+const el = (tag, className, content) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+};
+
+const dayText = (iso) => {
+  const text = new Date(`${iso}T12:00:00`).toLocaleDateString("no-NO", { weekday: "long", day: "numeric", month: "long" });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const clock = (t) => t.slice(0, 5);
+
+// What the server said (it writes these in Norwegian), else a plain fallback.
+const problemText = async (response, fallback) => {
+  const body = await response.json().catch(() => null);
+  return (body && typeof body.detail === "string" && body.detail) || fallback;
+};
+
+const feedbackBox = (placement) => {
+  const box = el("div", "plan-feedback");
+  const open = el("button", "btn btn-text", "Gi tilbakemelding");
+  open.type = "button";
+  open.setAttribute("aria-expanded", "false");
+
+  const form = el("form", "plan-feedback-form");
+  form.hidden = true;
+  const label = el("label", "signup-label", "Kan du ikke komme, vil du ha en annen oppgave, eller er det noe planleggerne bør vite?");
+  const textarea = el("textarea", "signup-input signup-textarea");
+  textarea.maxLength = MAX_MESSAGE;
+  textarea.required = true;
+  textarea.rows = 4;
+  const fieldId = `feedback-${placement.shift}`;
+  textarea.id = fieldId;
+  label.htmlFor = fieldId;
+  const hint = el("span", "signup-hint", "Ikke skriv mer om helse enn du må. Planleggerne leser alt, men du får ikke automatisk svar.");
+  const send = el("button", "btn btn-primary", "Send");
+  send.type = "submit";
+  const cancel = el("button", "btn btn-text", "Avbryt");
+  cancel.type = "button";
+  const status = el("p", "signup-status");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+
+  const buttons = el("div", "plan-feedback-buttons");
+  buttons.append(send, cancel);
+  form.append(label, textarea, hint, buttons);
+  box.append(open, form, status);
+
+  const setOpen = (value) => {
+    form.hidden = !value;
+    open.hidden = value;
+    open.setAttribute("aria-expanded", String(value));
+    if (value) textarea.focus();
+  };
+  open.addEventListener("click", () => {
+    status.textContent = "";
+    status.classList.remove("signup-error");
+    setOpen(true);
+  });
+  cancel.addEventListener("click", () => setOpen(false));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = textarea.value.trim();
+    if (!message) return;
+    send.disabled = true;
+    send.textContent = "Sender …";
+    status.classList.remove("signup-error");
+    status.textContent = "";
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/plan/feedback/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ shift: placement.shift, message }),
+      });
+      if (!response.ok) throw new Error(await problemText(response, "Det gikk ikke. Prøv igjen."));
+      textarea.value = "";
+      setOpen(false);
+      open.textContent = "Send en til";
+      status.textContent = "Takk! Planleggerne har fått meldingen din.";
+    } catch (err) {
+      console.error("Error sending feedback", err);
+      status.classList.add("signup-error");
+      status.textContent = err instanceof TypeError ? "Fikk ikke kontakt. Prøv igjen." : err.message;
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send";
+    }
+  });
+  return box;
+};
+
+const placementCard = (placement) => {
+  const card = el("article", "plan-item");
+  card.append(
+    el("p", "plan-when", `${dayText(placement.date)} · ${clock(placement.start_time)}–${clock(placement.end_time)}`),
+    el("p", "plan-oppgave", placement.skill_name),
+    el("p", "plan-meta", placement.shift_title),
+    feedbackBox(placement)
+  );
+  return card;
+};
+
+const load = async () => {
+  if (!token) {
+    showError("Denne lenken mangler informasjon. Bruk hele lenken fra e-posten vi sendte deg.");
+    return;
+  }
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/plan/`, { headers: authHeaders() });
+    if (response.status === 401) {
+      showError(await problemText(response, "Lenken er utløpt eller ugyldig. Bruk lenken i den nyeste e-posten du fikk."));
+      return;
+    }
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    const data = await response.json();
+
+    titleEl.textContent = data.first_name ? `Hei, ${data.first_name}!` : "Din plan";
+    if (data.placements.length === 0) {
+      introEl.textContent = `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
+      noteEl.hidden = false;
+      return;
+    }
+    introEl.textContent = `Slik er du satt opp på ${data.event.title}.`;
+    data.placements.forEach((placement) => listEl.append(placementCard(placement)));
+    noteEl.hidden = false;
+  } catch (err) {
+    console.error("Error loading plan", err);
+    showError("Kunne ikke laste planen akkurat nå. Prøv å laste siden på nytt.");
+  }
+};
+
+load();

@@ -59,6 +59,9 @@ pamelding.html       Volunteer signup form (its own page, linked from
 set-password.html    Lets a volunteer who registered passwordless set a
                      password afterward, so they can log into the mobile
                      app. Reached via a link emailed by the backend.
+min-plan.html        «Min plan»: where a volunteer was told they are placed, with a
+                     feedback form. Reached from the link in the «Din plassering»
+                     e-mail (the secret token is in the #fragment); not a login
 css/styles.css       One stylesheet for the whole site, organized in
                      labeled sections (/* ========== Section ========== */)
                      in the same order as index.html's sections
@@ -75,6 +78,9 @@ js/signup.js         pamelding.html only: loads the active event's
                      submits signups
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
+js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows
+                     the person's published placements, sends feedback
+                     (`Authorization: PlanLink <token>`, in-memory only)
 images/               Logo, favicons, apple-touch-icon
 ```
 
