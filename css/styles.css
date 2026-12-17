@@ -678,6 +678,8 @@ section[id] {
 .plan-feedback-buttons { display: flex; align-items: center; gap: 12px; }
 .plan-work { margin-top: 14px; padding-top: 12px; border-top: 1.5px solid var(--cream-200); display: grid; gap: 12px; }
 .plan-work-heading { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-600); }
+.plan-instructions { margin-top: 14px; padding-top: 12px; border-top: 1.5px solid var(--cream-200); display: grid; gap: 6px; }
+.plan-instructions-text { color: var(--ink-700); font-size: 0.95rem; white-space: pre-wrap; }
 .plan-work-item { display: grid; gap: 4px; }
 .plan-work-title { font-weight: 600; color: var(--green-900); }
 .plan-work-text { color: var(--ink-700); font-size: 0.95rem; white-space: pre-wrap; }

@@ -155,6 +155,13 @@ const workSection = (placement) => {
   return section;
 };
 
+// What the volunteers on this oppgave should know and do, written by whoever plans the event.
+const instructionsBox = (text) => {
+  const box = el("div", "plan-instructions");
+  box.append(el("h4", "plan-work-heading", "Dette gjør du"), el("p", "plan-instructions-text", text));
+  return box;
+};
+
 const placementCard = (placement) => {
   const card = el("article", "plan-item");
   card.append(
@@ -162,6 +169,7 @@ const placementCard = (placement) => {
     el("p", "plan-oppgave", placement.skill_name),
     el("p", "plan-meta", placement.shift_title)
   );
+  if (placement.instructions) card.append(instructionsBox(placement.instructions));
   if (placement.work && placement.work.length > 0) card.append(workSection(placement));
   card.append(feedbackBox(placement));
   return card;

@@ -79,7 +79,8 @@ js/signup.js         pamelding.html only: loads the active event's
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
 js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows
-                     the person's published placements, sends feedback
+                     the person's published placements (with the oppgave's
+                     instruction text and their arbeidspakker), sends feedback
                      (`Authorization: PlanLink <token>`, in-memory only)
 images/               Logo, favicons, apple-touch-icon
 ```
