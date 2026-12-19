@@ -169,6 +169,10 @@ const placementCard = (placement) => {
     el("p", "plan-oppgave", placement.skill_name),
     el("p", "plan-meta", placement.shift_title)
   );
+  if (placement.meal_start && placement.meal_end) {
+    const what = placement.meal_note ? ` · ${placement.meal_note}` : "";
+    card.append(el("p", "plan-meal", `Matpause ${clock(placement.meal_start)}–${clock(placement.meal_end)}${what}`));
+  }
   if (placement.instructions) card.append(instructionsBox(placement.instructions));
   if (placement.work && placement.work.length > 0) card.append(workSection(placement));
   card.append(feedbackBox(placement));
