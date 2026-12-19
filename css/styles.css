@@ -671,6 +671,9 @@ section[id] {
 }
 .plan-meta { color: var(--ink-600); font-size: 0.95rem; }
 .plan-meal { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: var(--cream-100); border: 1px solid var(--gold-500); font-size: 0.9rem; font-weight: 600; }
+.plan-info { margin-bottom: 20px; padding: 14px 18px; border-radius: 12px; background: var(--cream-100); border-left: 4px solid var(--gold-500); }
+.plan-info ul { margin: 6px 0 0; padding-left: 20px; list-style: disc; }
+.plan-info li { margin-bottom: 4px; }
 .plan-feedback { margin-top: 12px; }
 .plan-feedback .btn-text { padding-left: 0; text-decoration: underline; }
 .plan-feedback-form { display: grid; gap: 8px; margin-top: 8px; }

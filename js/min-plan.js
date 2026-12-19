@@ -179,6 +179,14 @@ const placementCard = (placement) => {
   return card;
 };
 
+// General information for every volunteer, written by whoever plans the event: one point per line.
+const showInfo = (text) => {
+  const points = (text || "").split("\n").map((line) => line.trim()).filter(Boolean);
+  const list = document.getElementById("plan-info-list");
+  points.forEach((point) => list.append(el("li", "", point)));
+  document.getElementById("plan-info").hidden = points.length === 0;
+};
+
 const load = async () => {
   if (!token) {
     showError("Denne lenken mangler informasjon. Bruk hele lenken fra e-posten vi sendte deg.");
@@ -194,6 +202,7 @@ const load = async () => {
     const data = await response.json();
 
     titleEl.textContent = data.first_name ? `Hei, ${data.first_name}!` : "Din plan";
+    showInfo(data.event.volunteer_info);
     if (data.placements.length === 0) {
       introEl.textContent = `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
       noteEl.hidden = false;
