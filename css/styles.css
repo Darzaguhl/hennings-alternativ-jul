@@ -639,6 +639,10 @@ section[id] {
 .signup-input:focus { outline: none; border-color: var(--gold-500); }
 .signup-textarea { resize: vertical; min-height: 80px; font-family: var(--font-body); }
 .signup-hint { font-size: 0.8rem; color: var(--ink-400); }
+.signup-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 0.92rem; color: var(--ink-600); }
+.signup-consent input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
+/* A field people never see: a robot fills it in, and the form then looks sent but saves nothing. */
+.signup-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .signup-required-legend { font-size: 0.8rem; color: var(--ink-400); margin: -2px 0 14px; }
 .signup-status { margin-top: 14px; font-size: 0.92rem; color: var(--green-700); font-weight: 500; }
 
@@ -752,6 +756,8 @@ section[id] {
 .donate-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; align-items: start; }
 .donate-copy h2 { color: var(--cream-50); font-size: clamp(1.8rem, 3vw, 2.3rem); margin: 14px 0 16px; }
 .donate-copy p { color: rgba(250,246,239,0.78); max-width: 420px; }
+.donate-copy p + p { margin-top: 12px; }
+.donate-copy .btn { margin-top: 18px; }
 .donate-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .donate-card {
   background: rgba(250, 246, 239, 0.06);

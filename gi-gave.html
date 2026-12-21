@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tilby en gave – Hennings Alternativ Jul</title>
+<meta name="description" content="Har du eller bedriften din mat, varer eller en tjeneste å gi til Hennings Alternativ Jul? Fortell oss hva, så tar vi kontakt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="Alternativ Jul" class="logo-mark">
+      <span class="logo-text">Hennings<br><strong>Alternativ Jul</strong></span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="signup-card" id="donor-offer-card" style="margin-top: 56px; margin-bottom: 80px;">
+      <h3>Tilby en gave</h3>
+      <p class="signup-intro">Fortell oss hva du eller bedriften din kan gi, så tar vi kontakt for å avtale hvordan det kommer til oss. Vil du heller gi penger, finner du Vipps og kontonummer <a href="index.html#gi">her</a>.</p>
+
+      <form id="donor-offer-form">
+        <div class="signup-fields">
+          <div class="signup-field">
+            <label class="signup-label" for="offer-name">Navn</label>
+            <input class="signup-input" type="text" id="offer-name" required maxlength="150" autocomplete="name">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="offer-email">E-post</label>
+            <input class="signup-input" type="email" id="offer-email" required maxlength="254" autocomplete="email">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="offer-organisation">Bedrift eller organisasjon <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="text" id="offer-organisation" maxlength="150" autocomplete="organization">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="offer-phone">Telefon <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="tel" id="offer-phone" maxlength="40" autocomplete="tel">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="offer-what">Hva vil du gi?</label>
+            <textarea class="signup-input signup-textarea" id="offer-what" rows="6" required maxlength="3000"></textarea>
+            <span class="signup-hint">For eksempel hva det er, hvor mye, og når og hvor det kan hentes.</span>
+          </div>
+          <div class="signup-trap" aria-hidden="true">
+            <label for="offer-website">La dette feltet stå tomt</label>
+            <input type="text" id="offer-website" tabindex="-1" autocomplete="off">
+          </div>
+          <label class="signup-consent">
+            <input type="checkbox" id="offer-consent" required>
+            <span>Jeg godtar at Hennings Alternativ Jul lagrer opplysningene mine for å kontakte meg om gaven.</span>
+          </label>
+        </div>
+        <p class="signup-hint" style="margin-bottom: 18px;">Meldingen din kan bli lest av en AI-assistent som hjelper oss å sortere henvendelser. En av oss leser og svarer alltid selv, og ingenting avgjøres automatisk.</p>
+        <button type="submit" class="btn btn-primary" id="donor-offer-submit">Send</button>
+        <p class="signup-status" id="donor-offer-status" role="status" aria-live="polite"></p>
+        <p class="signup-error" id="donor-offer-error" hidden></p>
+      </form>
+
+      <p id="donor-offer-done" class="signup-intro" hidden></p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year"></span> Hennings Alternativ Jul. Med varme fra Oslo.</p>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/donor-offer.js"></script>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
