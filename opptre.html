@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vil du opptre? – Hennings Alternativ Jul</title>
+<meta name="description" content="Vil du spille, synge eller opptre for gjestene på Hennings Alternativ Jul? Fortell oss om deg, så tar vi kontakt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="Alternativ Jul" class="logo-mark">
+      <span class="logo-text">Hennings<br><strong>Alternativ Jul</strong></span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="signup-card" style="margin-top: 56px; margin-bottom: 80px;">
+      <h3>Vil du opptre?</h3>
+      <p class="signup-intro">Musikk og underholdning betyr mye for gjestene våre. Fortell oss om dere, så tar vi kontakt. Vi får flere henvendelser enn vi har plass til, så alle får ikke spille.</p>
+
+      <form id="artist-form">
+        <div class="signup-fields">
+          <div class="signup-field">
+            <label class="signup-label" for="artist-name">Navn på artist, band eller kor</label>
+            <input class="signup-input" type="text" id="artist-name" required maxlength="150">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-contact">Kontaktperson</label>
+            <input class="signup-input" type="text" id="artist-contact" required maxlength="150" autocomplete="name">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-email">E-post</label>
+            <input class="signup-input" type="email" id="artist-email" required maxlength="254" autocomplete="email">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-phone">Telefon <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="tel" id="artist-phone" maxlength="40" autocomplete="tel">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-genre">Sjanger <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="text" id="artist-genre" maxlength="100">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-members">Hvor mange blir dere på scenen? <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="number" id="artist-members" min="1" max="500" inputmode="numeric">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-description">Fortell om dere og hva dere vil gjøre</label>
+            <textarea class="signup-input signup-textarea" id="artist-description" rows="5" required maxlength="3000"></textarea>
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-links">Lenker til musikk eller video <span class="signup-hint">(valgfritt)</span></label>
+            <textarea class="signup-input signup-textarea" id="artist-links" rows="3" maxlength="2000"></textarea>
+            <span class="signup-hint">Én lenke per linje.</span>
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-days">Hvilke dager passer? <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="text" id="artist-days" maxlength="200">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-technical">Hva trenger dere av lyd og utstyr? <span class="signup-hint">(valgfritt)</span></label>
+            <textarea class="signup-input signup-textarea" id="artist-technical" rows="3" maxlength="1000"></textarea>
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="artist-fee">Honorar <span class="signup-hint">(valgfritt)</span></label>
+            <input class="signup-input" type="text" id="artist-fee" maxlength="100">
+            <span class="signup-hint">Skriv «gratis» hvis dere stiller opp uten betaling.</span>
+          </div>
+          <label class="signup-consent">
+            <input type="checkbox" id="artist-hotel">
+            <span>Vi trenger overnatting</span>
+          </label>
+          <div class="signup-trap" aria-hidden="true">
+            <label for="artist-website">La dette feltet stå tomt</label>
+            <input type="text" id="artist-website" tabindex="-1" autocomplete="off">
+          </div>
+          <label class="signup-consent">
+            <input type="checkbox" id="artist-consent" required>
+            <span>Jeg godtar at Hennings Alternativ Jul lagrer opplysningene for å vurdere oss og ta kontakt.</span>
+          </label>
+        </div>
+        <p class="signup-hint" style="margin-bottom: 18px;">Vi kan se på lenkene dere sender og søke opp offentlig informasjon om dere som artister. En AI-assistent kan hjelpe oss med det og med å sortere henvendelser. Det er alltid en av oss som vurderer og bestemmer.</p>
+        <button type="submit" class="btn btn-primary" id="artist-submit">Send</button>
+        <p class="signup-error" id="artist-error" hidden></p>
+      </form>
+
+      <p id="artist-done" class="signup-intro" role="status" hidden></p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year"></span> Hennings Alternativ Jul. Med varme fra Oslo.</p>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/artist-form.js"></script>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
