@@ -82,6 +82,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   white-space: nowrap;
 }
+/* A hidden button stays hidden: .btn sets display, which would otherwise win. */
+.btn[hidden] { display: none; }
 .btn:disabled { cursor: default; }
 .btn-primary {
   background: var(--gold-500);

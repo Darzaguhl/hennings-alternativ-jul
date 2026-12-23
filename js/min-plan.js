@@ -199,6 +199,70 @@ const showHotel = (rooms) => {
   document.getElementById("plan-hotel").hidden = rooms.length === 0;
 };
 
+// «Trenger du hotell?»: ask for some of the event's nights, change it or take it back.
+const ANSWERS = {
+  waiting: "Sendt. Vi gir beskjed når vi har svar.",
+  pending: "Vi har spurt hotellet. Du får beskjed når det er bekreftet.",
+  booked: "Du har fått rom.",
+  declined: "Vi kunne dessverre ikke tilby rom.",
+};
+
+const showHotelRequest = (state) => {
+  const section = document.getElementById("plan-hotel-ask");
+  section.hidden = !state.can_ask;
+  if (!state.can_ask) return;
+  const asked = state.request;
+  document.getElementById("hotel-ask-title").textContent = asked ? "Du har bedt om rom" : "Trenger du hotell?";
+  document.getElementById("hotel-ask-answer").textContent = asked ? ANSWERS[asked.status] || "" : "";
+  document.getElementById("hotel-ask-note").value = asked ? asked.note : "";
+  document.getElementById("hotel-ask-save").textContent = asked ? "Lagre endring" : "Be om rom";
+  document.getElementById("hotel-ask-withdraw").hidden = !asked;
+  const box = document.getElementById("hotel-ask-nights");
+  box.textContent = "";
+  state.nights.forEach((night) => {
+    const label = el("label", "signup-consent");
+    const tick = el("input");
+    tick.type = "checkbox";
+    tick.value = night;
+    tick.checked = Boolean(asked && asked.nights.includes(night));
+    label.append(tick, el("span", "", `Natt til ${dayText(nextDay(night)).toLowerCase()}`));
+    box.append(label);
+  });
+};
+
+const nextDay = (iso) => {
+  const day = new Date(`${iso}T12:00:00`);
+  day.setDate(day.getDate() + 1);
+  return day.toLocaleDateString("sv-SE");
+};
+
+const hotelRequest = async (method, body) => {
+  const problem = document.getElementById("hotel-ask-error");
+  problem.hidden = true;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/plan/hotel-request/`, {
+      method,
+      headers: { ...authHeaders(), ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) throw new Error(await problemText(response, "Kunne ikke sende. Prøv igjen."));
+    showHotelRequest(await response.json());
+  } catch (err) {
+    console.error("Error with the hotel request", err);
+    if (method !== "GET") {
+      problem.textContent = err.message || "Kunne ikke sende. Prøv igjen.";
+      problem.hidden = false;
+    }
+  }
+};
+
+document.getElementById("hotel-ask-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const nights = [...document.querySelectorAll("#hotel-ask-nights input:checked")].map((tick) => tick.value);
+  hotelRequest("PUT", { nights, note: document.getElementById("hotel-ask-note").value.trim() });
+});
+document.getElementById("hotel-ask-withdraw")?.addEventListener("click", () => hotelRequest("DELETE"));
+
 const load = async () => {
   if (!token) {
     showError("Denne lenken mangler informasjon. Bruk hele lenken fra e-posten vi sendte deg.");
@@ -216,6 +280,7 @@ const load = async () => {
     titleEl.textContent = data.first_name ? `Hei, ${data.first_name}!` : "Din plan";
     showInfo(data.event.volunteer_info);
     showHotel(data.hotel || []);
+    hotelRequest("GET");
     if (data.placements.length === 0) {
       introEl.textContent = `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
       noteEl.hidden = false;

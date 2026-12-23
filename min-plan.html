@@ -38,6 +38,24 @@
         <ul id="plan-hotel-list"></ul>
       </section>
 
+      <section id="plan-hotel-ask" class="plan-info" hidden>
+        <h4 class="plan-work-heading" id="hotel-ask-title">Trenger du hotell?</h4>
+        <p id="hotel-ask-answer" role="status" aria-live="polite"></p>
+        <form id="hotel-ask-form">
+          <fieldset style="border: 0; padding: 0; margin: 0 0 12px;">
+            <legend class="signup-label">Velg nettene du trenger rom</legend>
+            <div id="hotel-ask-nights"></div>
+          </fieldset>
+          <label class="signup-label" for="hotel-ask-note">Noe vi bør vite? <span class="signup-hint">(valgfritt)</span></label>
+          <input class="signup-input" type="text" id="hotel-ask-note" maxlength="300">
+          <p class="signup-error" id="hotel-ask-error" role="alert" hidden></p>
+          <p>
+            <button type="submit" class="btn btn-primary" id="hotel-ask-save">Be om rom</button>
+            <button type="button" class="btn btn-text" id="hotel-ask-withdraw" hidden>Trekk forespørselen</button>
+          </p>
+        </form>
+      </section>
+
       <section id="plan-info" class="plan-info" hidden>
         <h4 class="plan-work-heading">Godt å vite</h4>
         <ul id="plan-info-list"></ul>
