@@ -345,6 +345,10 @@ section[id] {
 .offer-icon { font-size: 1.8rem; margin-bottom: 14px; }
 .offer-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
 .offer-card p { color: var(--ink-600); font-size: 0.95rem; }
+.offer-link { display: inline-block; margin-top: 12px; color: var(--green-700); font-weight: 600; font-size: 0.95rem; text-decoration: underline; }
+.offer-link:hover { color: var(--gold-600); }
+.artist-note { margin-top: 18px; font-size: 0.95rem; color: var(--ink-600); }
+.artist-note a { color: var(--green-700); font-weight: 600; text-decoration: underline; }
 
 /* ========== Vakter (shift schedule) ========== */
 .vakter { padding: 100px 0; background: var(--cream-100); }
