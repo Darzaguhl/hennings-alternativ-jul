@@ -710,6 +710,9 @@ section[id] {
 .plan-task-body { display: grid; gap: 2px; min-width: 0; }
 .plan-task-title { color: var(--ink-900); }
 .plan-task-note { color: var(--ink-600); font-size: 0.85rem; white-space: pre-wrap; }
+.plan-stop { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.plan-stop input { flex: none; width: 1.2em; height: 1.2em; margin-top: 3px; accent-color: var(--green-700); }
+#plan-drives[hidden] { display: none; }
 .plan-task-done .plan-task-mark { color: var(--green-700); font-weight: 700; }
 .plan-task-done .plan-task-title { color: var(--ink-400); text-decoration: line-through; }
 .plan-note { color: var(--ink-600); font-size: 0.92rem; }

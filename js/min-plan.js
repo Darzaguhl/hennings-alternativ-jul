@@ -263,6 +263,72 @@ document.getElementById("hotel-ask-form")?.addEventListener("submit", (event) =>
 });
 document.getElementById("hotel-ask-withdraw")?.addEventListener("click", () => hotelRequest("DELETE"));
 
+// Kjørelister this person has been put on: the stops in order, each ticked off when it is done.
+const KINDS = { pickup: "Hente", delivery: "Ta imot", other: "Annet" };
+
+const stopRow = (stop) => {
+  const row = el("li", stop.done ? "plan-task plan-task-done" : "plan-task");
+  const label = el("label", "plan-stop");
+  const tick = el("input");
+  tick.type = "checkbox";
+  tick.checked = stop.done;
+  const body = el("span", "plan-task-body");
+  const when = stop.time_from ? clock(stop.time_from) + (stop.time_to ? `–${clock(stop.time_to)}` : "") : "Uten tid";
+  body.append(el("span", "plan-task-title", `${when} · ${stop.place}`));
+  const details = [KINDS[stop.kind], stop.address, stop.load, stop.needs_cold ? "må holdes kaldt" : ""];
+  body.append(el("span", "plan-task-note", details.filter(Boolean).join(" · ")));
+  if (stop.contact) body.append(el("span", "plan-task-note", `Kontakt: ${stop.contact}`));
+  const problem = el("span", "signup-error");
+  problem.setAttribute("role", "alert");
+  problem.hidden = true;
+  body.append(problem);
+
+  tick.addEventListener("change", async () => {
+    tick.disabled = true;
+    problem.hidden = true;
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/plan/drive-stop/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ stop: stop.id, done: tick.checked }),
+      });
+      if (!response.ok) throw new Error(await problemText(response, "Det gikk ikke. Prøv igjen."));
+      row.classList.toggle("plan-task-done", tick.checked);
+    } catch (err) {
+      console.error("Error ticking off a stop", err);
+      tick.checked = !tick.checked;
+      problem.textContent = err instanceof TypeError ? "Fikk ikke kontakt. Prøv igjen." : err.message;
+      problem.hidden = false;
+    } finally {
+      tick.disabled = false;
+    }
+  });
+  label.append(tick, body);
+  row.append(label);
+  return row;
+};
+
+const driveCard = (run) => {
+  const card = el("article", "plan-item");
+  card.append(
+    el("p", "plan-when", `${dayText(run.date)} · kjøreliste`),
+    el("p", "plan-oppgave", run.title),
+    el("p", "plan-meta", [run.driver ? "Du kjører" : "Du er med", run.vehicle].filter(Boolean).join(" · "))
+  );
+  if (run.with.length > 0) card.append(el("p", "plan-meta", `Sammen med ${run.with.join(", ")}`));
+  if (run.note) card.append(el("p", "plan-work-text", run.note));
+  const list = el("ul", "plan-tasks");
+  run.stops.forEach((stop) => list.append(stopRow(stop)));
+  card.append(list);
+  return card;
+};
+
+const showDrives = (runs) => {
+  const box = document.getElementById("plan-drives");
+  runs.forEach((run) => box.append(driveCard(run)));
+  box.hidden = runs.length === 0;
+};
+
 const load = async () => {
   if (!token) {
     showError("Denne lenken mangler informasjon. Bruk hele lenken fra e-posten vi sendte deg.");
@@ -281,9 +347,14 @@ const load = async () => {
     showInfo(data.event.volunteer_info);
     showHotel(data.hotel || []);
     hotelRequest("GET");
+    const drives = data.drives || [];
+    showDrives(drives);
     if (data.placements.length === 0) {
-      introEl.textContent = `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
-      noteEl.hidden = false;
+      introEl.textContent = drives.length
+        ? `Du står på kjøreliste for ${data.event.title}.`
+        : `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
+      // The note is about arriving for a vakt, which someone who only drives does not do.
+      noteEl.hidden = drives.length > 0;
       return;
     }
     introEl.textContent = `Slik er du satt opp på ${data.event.title}.`;
