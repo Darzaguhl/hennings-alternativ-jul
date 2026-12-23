@@ -187,6 +187,18 @@ const showInfo = (text) => {
   document.getElementById("plan-info").hidden = points.length === 0;
 };
 
+// Your own hotel rooms, if the organisers have booked any.
+const showHotel = (rooms) => {
+  const list = document.getElementById("plan-hotel-list");
+  rooms.forEach((room) => {
+    const parts = [room.hotel || "Hotell kommer", `${dayText(room.check_in)} til ${dayText(room.check_out).toLowerCase()}`];
+    if (room.rooms > 1) parts.push(`${room.rooms} rom`);
+    parts.push(room.confirmed ? "bekreftet" : "venter på bekreftelse fra hotellet");
+    list.append(el("li", "", parts.join(" · ")));
+  });
+  document.getElementById("plan-hotel").hidden = rooms.length === 0;
+};
+
 const load = async () => {
   if (!token) {
     showError("Denne lenken mangler informasjon. Bruk hele lenken fra e-posten vi sendte deg.");
@@ -203,6 +215,7 @@ const load = async () => {
 
     titleEl.textContent = data.first_name ? `Hei, ${data.first_name}!` : "Din plan";
     showInfo(data.event.volunteer_info);
+    showHotel(data.hotel || []);
     if (data.placements.length === 0) {
       introEl.textContent = `Du har ingen plasser å vise for ${data.event.title} akkurat nå.`;
       noteEl.hidden = false;
