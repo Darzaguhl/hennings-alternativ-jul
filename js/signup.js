@@ -711,8 +711,8 @@ formEl.addEventListener("submit", async (event) => {
 
     if (failures.length === 0 && !x1Failed) {
       statusEl.textContent = isLoggedIn
-        ? "Takk! Opplysningene og påmeldingen din er oppdatert."
-        : "Takk for at du melder deg! Sjekk e-posten din for en lenke til å sette et passord, så kan du logge inn i appen og se oppgavene dine. Du får også beskjed nærmere jul.";
+        ? "Takk! Opplysningene dine er oppdatert. Nye vakter går vi gjennom, og du får beskjed når de er godkjent."
+        : "Takk for at du melder deg! Vi går gjennom påmeldingen og gir deg beskjed når den er godkjent. Sjekk e-posten din for en lenke til å sette et passord, så kan du logge inn i appen og følge med.";
       formEl.reset();
       closeAllVakter();
       // reset() restores values but not the disabled attribute we set on
