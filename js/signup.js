@@ -140,10 +140,10 @@ const renderRuleTexts = (shifts, conflicts, hasFlexible) => {
   const { maxOppgaver, maxConsecutive, x1Min, x1MinCore, x1First, x1Last } = rules;
 
   const limitText = maxOppgaver
-    ? `Du kan velge inntil ${numberWord(maxOppgaver)} ${maxOppgaver === 1 ? "oppgave" : "oppgaver"} på hver vakt.`
-    : "Velg de oppgavene du kan tenke deg, og på hvilke vakter.";
+    ? `Du kan velge inntil ${numberWord(maxOppgaver)} ${maxOppgaver === 1 ? "oppgave" : "oppgaver"} på hver vakt, i prioritert rekkefølge: den du krysser av først er førstevalget.`
+    : "Velg de oppgavene du kan tenke deg, og på hvilke vakter. Den du krysser av først er førstevalget.";
   const flexibleText = hasFlexible
-    ? " Er du ikke kresen på en vakt, kan du i stedet velge «Hva som helst» — da får du en oppgave når du møter opp."
+    ? " I tillegg kan du krysse av for «Hva som helst» som reserve, hvis valgene dine er fulle."
     : "";
   setRuleText("signup-intro-text", `Åpne en vakt og velg oppgaver. ${limitText}${flexibleText}`);
   setRuleText("rule-oppgaver", limitText + flexibleText);
@@ -198,14 +198,18 @@ const updateAvailability = () => {
 
   vaktCards().forEach((card) => {
     const boxes = boxesIn(card);
-    const chosen = boxes.filter((box) => box.checked);
-    const specific = chosen.filter((box) => box.dataset.flexible !== "true");
+    const chosen = inPriority(boxes);
+    const specific = chosen.filter((box) => !isFlexible(box));
+    boxes.forEach((box) => {
+      const rank = specific.indexOf(box);
+      box.closest(".signup-chip").querySelector(".signup-chip-rank").textContent = rank < 0 ? "" : String(rank + 1);
+    });
     const blocked = vaktBlockReason(card.dataset.shiftId, checkedShiftIds);
     const atLimit = Boolean(rules.maxOppgaver) && specific.length >= rules.maxOppgaver;
 
     boxes.forEach((box) => {
-      // "Hva som helst" stays open at the limit: it replaces the others.
-      const overLimit = atLimit && box.dataset.flexible !== "true";
+      // "Hva som helst" comes on top of the choices, so the limit never closes it.
+      const overLimit = atLimit && !isFlexible(box);
       box.disabled = !box.checked && (box.dataset.full === "true" || Boolean(blocked) || overLimit);
       box.closest(".signup-chip").classList.toggle("signup-chip-disabled", box.disabled);
     });
@@ -222,7 +226,11 @@ const updateAvailability = () => {
     reason.classList.toggle("signup-vakt-reason-note", !blocked);
 
     const summary = card.querySelector(".signup-vakt-summary");
-    summary.replaceChildren(...chosen.map((box) => textEl("span", "signup-vakt-pick", box.dataset.name)));
+    summary.replaceChildren(
+      ...chosen.map((box) =>
+        textEl("span", "signup-vakt-pick", isFlexible(box) ? box.dataset.name : `${specific.indexOf(box) + 1}. ${box.dataset.name}`)
+      )
+    );
     if (!chosen.length) {
       const full = boxes.every((box) => box.dataset.full === "true");
       if (full) summary.appendChild(textEl("span", "badge-full", "Fullt"));
@@ -319,7 +327,7 @@ const chipEl = (slot, shift) => {
   checkbox.dataset.name = oppgaveName(slot);
   checkbox.disabled = slot.is_full;
 
-  label.append(checkbox, textEl("span", "signup-chip-name", oppgaveName(slot)));
+  label.append(checkbox, textEl("span", "signup-chip-rank", ""), textEl("span", "signup-chip-name", oppgaveName(slot)));
   if (slot.is_full) label.appendChild(textEl("span", "signup-chip-full", "Fullt"));
   return label;
 };
@@ -365,16 +373,20 @@ const vaktEl = (shift, slots) => {
   return card;
 };
 
-// On one vakt the choice is either specific oppgaver or "Hva som helst":
-// ticking one kind clears the other on that vakt.
+// The order of ticking is the priority: the first oppgave ticked on a vakt is the first choice. "Hva som helst" is a
+// fallback on top of the choices, so it has no number and comes last. Untick and tick again to move one down.
+let pickSequence = 0;
 const onOppgaveChange = (box) => {
-  if (box.checked) {
-    boxesIn(box.closest(".signup-vakt"))
-      .filter((other) => other.dataset.flexible !== box.dataset.flexible)
-      .forEach((other) => (other.checked = false));
-  }
+  if (box.checked) box.dataset.picked = String((pickSequence += 1));
+  else delete box.dataset.picked;
   updateAvailability();
 };
+
+const isFlexible = (box) => box.dataset.flexible === "true";
+const inPriority = (boxes) =>
+  boxes
+    .filter((box) => box.checked)
+    .sort((a, b) => Number(isFlexible(a)) - Number(isFlexible(b)) || Number(a.dataset.picked) - Number(b.dataset.picked));
 
 const closeAllVakter = () => {
   vaktCards().forEach((card) => {
@@ -546,7 +558,8 @@ formEl.addEventListener("submit", async (event) => {
   event.preventDefault();
   statusEl.textContent = "";
 
-  const selectedSlotBoxes = allBoxes().filter((box) => box.checked);
+  // Sent vakt by vakt, first choice first: the order they arrive in is the priority.
+  const selectedSlotBoxes = vaktCards().flatMap((card) => inPriority(boxesIn(card)));
   if (!selectedSlotBoxes.length) {
     statusEl.textContent = "Velg minst én vakt, og hvilke oppgaver du vil ha der.";
     return;

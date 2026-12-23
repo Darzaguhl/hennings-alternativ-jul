@@ -585,6 +585,8 @@ section[id] {
 .signup-chip:has(input:checked) { border-color: var(--green-700); background: var(--cream-100); }
 .signup-chip input { width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
 .signup-chip-name { flex: 1; }
+.signup-chip-rank { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-700); color: var(--cream-50); font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+.signup-chip-rank:empty { display: none; }
 .signup-chip-full { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-400); }
 .signup-chip-disabled { opacity: 0.45; cursor: not-allowed; }
 .signup-chip-disabled:hover { border-color: var(--cream-200); background: none; }
