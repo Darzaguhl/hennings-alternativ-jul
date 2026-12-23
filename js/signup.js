@@ -668,7 +668,8 @@ formEl.addEventListener("submit", async (event) => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${accessToken}`,
           },
-          body: JSON.stringify(body),
+          // «via» lets the planners see that this came from the website.
+          body: JSON.stringify({ ...body, via: "web" }),
         });
         const resBody = await res.json().catch(() => ({}));
         signupResults.push({ ok: res.ok, detail: resBody?.detail });
