@@ -347,6 +347,8 @@ section[id] {
 .offer-card p { color: var(--ink-600); font-size: 0.95rem; }
 .offer-link { display: inline-block; margin-top: 12px; color: var(--green-700); font-weight: 600; font-size: 0.95rem; text-decoration: underline; }
 .offer-link:hover { color: var(--gold-600); }
+.contact-artist { margin-top: 28px; }
+.contact-artist p { font-weight: 600; margin-bottom: 12px; }
 .artist-note { margin-top: 18px; font-size: 0.95rem; color: var(--ink-600); }
 .artist-note a { color: var(--green-700); font-weight: 600; text-decoration: underline; }
 
