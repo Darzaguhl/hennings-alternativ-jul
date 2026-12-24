@@ -474,6 +474,7 @@ loadEvent();
 
 loginToggleBtn.addEventListener("click", () => {
   loginBox.hidden = !loginBox.hidden;
+  loginStatusEl.textContent = "";
 });
 
 // Given a valid access token, load the volunteer's profile into the form and
@@ -514,13 +515,16 @@ const completeLogin = async (accessToken, created = false) => {
   loginStatusEl.textContent = created
     ? `Vi har opprettet en konto for ${me.email}. Fyll ut resten av opplysningene under.`
     : `Logget inn som ${me.email}. Opplysningene dine er fylt ut under.`;
+  // Nothing left to ask once they are in: the message above takes the button's place.
   loginBox.hidden = true;
+  loginToggleBtn.hidden = true;
 };
 
 const resetLogin = () => {
   isLoggedIn = false;
   authAccessToken = null;
   loggedInUserId = null;
+  loginToggleBtn.hidden = false;
 };
 
 loginSubmitBtn.addEventListener("click", async () => {
@@ -620,6 +624,15 @@ formEl.addEventListener("submit", async (event) => {
         }),
       });
       const patchBody = await patchResponse.json().catch(() => ({}));
+
+      if (patchResponse.status === 401) {
+        // A login lasts an hour. Bring it back, or there is no way to log in again
+        // without reloading and losing the vakter already ticked.
+        resetLogin();
+        loginStatusEl.textContent = "";
+        loginBox.hidden = false;
+        throw new Error("Innloggingen har gått ut. Logg inn på nytt øverst, og send inn en gang til.");
+      }
 
       if (!patchResponse.ok) {
         const fieldError = fieldErrorKeys.map((field) => patchBody?.[field]?.[0]).find(Boolean);
