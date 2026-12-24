@@ -1,4 +1,7 @@
 document.getElementById('year').textContent = new Date().getFullYear();
+// Years since the start in 1969, going up on 1 January: by then that year's Christmas is over. The number in the
+// HTML is what shows without JavaScript.
+document.querySelectorAll('.years').forEach((el) => { el.textContent = new Date().getFullYear() - 1970; });
 document.getElementById('admin-link').href = window.ADMIN_URL;
 
 const navToggle = document.getElementById('nav-toggle');
