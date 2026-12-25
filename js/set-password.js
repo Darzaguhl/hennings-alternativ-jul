@@ -41,7 +41,7 @@ const loadPreview = async () => {
       return;
     }
 
-    introEl.textContent = `Sett et passord for ${data.email} — så kan du logge inn i appen.`;
+    introEl.textContent = `Sett et passord for ${data.email} — så kan du logge inn i appen og på påmeldingssiden.`;
     openInAppEl.href = `henningsalternativjul://set-password?token=${encodeURIComponent(token)}`;
     openInAppEl.style.display = "inline-flex";
     formEl.hidden = false;
@@ -82,7 +82,7 @@ formEl?.addEventListener("submit", async (event) => {
     formEl.hidden = true;
     openInAppEl.style.display = "none";
     introEl.hidden = false;
-    introEl.textContent = "Passordet er satt! Du kan nå logge inn i appen med denne e-posten og passordet du nettopp valgte.";
+    introEl.textContent = "Passordet er satt! Du kan nå logge inn i appen og på påmeldingssiden med denne e-posten og passordet du nettopp valgte.";
   } catch (err) {
     console.error("Error setting password", err);
     statusEl.textContent = err.message || "Noe gikk galt. Prøv igjen.";

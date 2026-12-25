@@ -30,7 +30,7 @@
     <h2>Les dette før du melder deg på</h2>
     <p class="section-lead">
       Påmeldingen er bindende, og vi regner med deg dersom du melder deg på. Les gjennom reglene under —
-      og sidene «Vakter» og «Oppgaver» på forsiden — før du fyller ut skjemaet nedenfor.
+      og gjerne <a href="index.html#vakter" target="_blank" rel="noopener">oversikten over vaktene</a> — før du fyller ut skjemaet nedenfor.
     </p>
 
     <h3>Påmelding er bindende</h3>
@@ -105,6 +105,8 @@
             </div>
           </div>
           <button type="button" class="btn btn-primary" id="login-submit">Logg inn</button>
+          <button type="button" class="btn btn-text signup-link" id="login-send-link">Har du ikke passord, eller har du glemt det? Send meg en lenke</button>
+          <p class="signup-status" id="login-link-status" role="status" aria-live="polite"></p>
         </div>
         <p class="signup-status" id="login-status" role="status" aria-live="polite"></p>
       </div>
@@ -167,9 +169,26 @@
           </div>
         </div>
 
+        <section class="signup-summary" aria-labelledby="signup-summary-title">
+          <h4 class="signup-subheading" id="signup-summary-title">Dette melder du deg på</h4>
+          <p class="signup-hint" id="signup-summary-empty">Du har ikke valgt noen vakter ennå. <a href="#signup-vakter">Velg vakter</a></p>
+          <ul class="signup-summary-list" id="signup-summary-list"></ul>
+        </section>
+
         <button type="submit" class="btn btn-primary" id="signup-submit">Meld deg på</button>
         <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
+
+        <div class="signup-existing" id="signup-existing" hidden>
+          <p><strong>Du er allerede registrert med denne e-postadressen.</strong> Logg inn for å sende inn vaktene. Valgene dine blir stående.</p>
+          <div class="signup-existing-actions">
+            <button type="button" class="btn btn-primary" id="existing-login">Logg inn</button>
+            <button type="button" class="btn btn-text signup-link" id="existing-send-link">Har du ikke passord? Send meg en lenke</button>
+          </div>
+          <p class="signup-status" id="existing-link-status" role="status" aria-live="polite"></p>
+        </div>
       </form>
+
+      <div class="signup-receipt" id="signup-receipt" tabindex="-1" hidden></div>
     </div>
   </div>
 </main>

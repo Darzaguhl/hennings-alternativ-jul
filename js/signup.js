@@ -31,6 +31,15 @@ const x1Checkbox = document.getElementById("signup-x1-checkbox");
 const x1Option = document.getElementById("x1-option");
 const x1ReasonEl = document.getElementById("x1-reason");
 
+const summaryListEl = document.getElementById("signup-summary-list");
+const summaryEmptyEl = document.getElementById("signup-summary-empty");
+const receiptEl = document.getElementById("signup-receipt");
+const introEl = document.getElementById("signup-intro-text");
+const loginToggleWrap = document.getElementById("login-toggle-wrap");
+const loginLinkStatusEl = document.getElementById("login-link-status");
+const existingEl = document.getElementById("signup-existing");
+const existingLinkStatusEl = document.getElementById("existing-link-status");
+
 // Set once a returning volunteer logs in (see the login handler below) --
 // in-memory only, never persisted to localStorage/sessionStorage, since
 // this is a one-shot form-fill page rather than a maintained session.
@@ -242,7 +251,54 @@ const updateAvailability = () => {
   });
 
   updateX1Eligibility(checkedShiftIds);
+  updateSummary();
 };
+
+// What is ticked on one vakt, in words: the choices in priority order, then the fallback.
+const pickTexts = (chosen) => {
+  const specific = chosen.filter((box) => !isFlexible(box));
+  return chosen.map((box) => (isFlexible(box) ? box.dataset.name : `${specific.indexOf(box) + 1}. ${box.dataset.name}`));
+};
+
+const shiftWhen = (shift) => `${formatDate(shift.date)} · ${formatTimeRange(shift)}`;
+
+// The vakter as they will be sent, for the overview above the button and for the receipt.
+const chosenVakter = () =>
+  vaktCards()
+    .map((card) => ({ card, boxes: inPriority(boxesIn(card)), shift: shiftsById[card.dataset.shiftId] }))
+    .filter((vakt) => vakt.boxes.length);
+
+const openVakt = (card) => {
+  card.classList.add("is-open");
+  card.querySelector(".signup-vakt-header").setAttribute("aria-expanded", "true");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.querySelector(".signup-vakt-header").focus({ preventScroll: true });
+};
+
+const updateSummary = () => {
+  const items = chosenVakter().map(({ card, boxes, shift }) => {
+    const item = textEl("li", "signup-summary-item", "");
+    const body = textEl("div", "signup-summary-body", "");
+    body.append(
+      textEl("strong", "", shift.title),
+      textEl("span", "signup-summary-when", shiftWhen(shift)),
+      textEl("span", "", pickTexts(boxes).join(", "))
+    );
+    const edit = textEl("button", "btn btn-text signup-link", "Endre");
+    edit.type = "button";
+    edit.setAttribute("aria-label", `Endre ${shift.title}`);
+    edit.addEventListener("click", () => openVakt(card));
+    item.append(body, edit);
+    return item;
+  });
+  if (x1Checkbox.checked && !x1Checkbox.disabled) {
+    items.push(textEl("li", "signup-summary-item", "Du ønsker å være vaktleder (X1)."));
+  }
+  summaryListEl.replaceChildren(...items);
+  summaryEmptyEl.hidden = items.length > 0;
+};
+
+x1Checkbox.addEventListener("change", updateSummary);
 
 // Mirrors X1SignupViewSet.perform_create's eligibility check so the checkbox
 // greys out live instead of only failing at submit. If the visitor unchecks
@@ -332,6 +388,29 @@ const chipEl = (slot, shift) => {
   return label;
 };
 
+// «Hva går oppgavene ut på?»: a line about each oppgave on the vakt, closed until asked for.
+const aboutEl = (shift, slots) => {
+  const described = slots.filter((slot) => slot.skill_summary);
+  if (!described.length) return null;
+
+  const list = textEl("dl", "signup-about-list", "");
+  list.id = `vakt-about-${shift.id}`;
+  list.hidden = true;
+  described.forEach((slot) => {
+    list.append(textEl("dt", "", oppgaveName(slot)), textEl("dd", "", slot.skill_summary));
+  });
+
+  const toggle = textEl("button", "btn btn-text signup-link", "Hva går oppgavene ut på?");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", list.id);
+  toggle.addEventListener("click", () => {
+    list.hidden = !list.hidden;
+    toggle.setAttribute("aria-expanded", String(!list.hidden));
+  });
+  return [toggle, list];
+};
+
 // A vakt: a row that opens to show the oppgaver on it.
 const vaktEl = (shift, slots) => {
   const card = document.createElement("div");
@@ -351,6 +430,7 @@ const vaktEl = (shift, slots) => {
   main.append(title, textEl("span", "signup-vakt-time", `${formatDate(shift.date)} · ${formatTimeRange(shift)}`));
   header.append(main, textEl("span", "signup-vakt-summary", ""), textEl("span", "signup-vakt-chevron", ""));
 
+  const about = aboutEl(shift, slots);
   const panel = textEl("div", "signup-vakt-panel", "");
   panel.id = panelId;
   const inner = textEl("div", "signup-vakt-panel-inner", "");
@@ -361,6 +441,7 @@ const vaktEl = (shift, slots) => {
   chips.setAttribute("aria-label", `Oppgaver på ${shift.title}`);
   slots.forEach((slot) => chips.appendChild(chipEl(slot, shift)));
   inner.append(chips, reason);
+  if (about) inner.append(...about);
   if (shift.is_critical) inner.appendChild(experienceEl(shift));
   panel.appendChild(inner);
 
@@ -518,6 +599,143 @@ const completeLogin = async (accessToken, created = false) => {
   // Nothing left to ask once they are in: the message above takes the button's place.
   loginBox.hidden = true;
   loginToggleBtn.hidden = true;
+
+  if (!existingEl.hidden) {
+    existingEl.hidden = true;
+    statusEl.textContent = "Du er logget inn. Se over valgene, og trykk «Meld deg på».";
+    submitButton.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+};
+
+// A link to set (or replace) the password, sent to the e-mail. The server answers the same whether or not the
+// address has an account.
+const sendPasswordLink = async (email, outEl, button) => {
+  if (!email) {
+    outEl.textContent = "Fyll ut e-postadressen din først.";
+    return;
+  }
+  button.disabled = true;
+  outEl.textContent = "Sender …";
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/password-setup/request/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    if (res.status === 429) {
+      outEl.textContent = "Du har bedt om flere lenker på kort tid. Vent litt, og prøv igjen.";
+    } else if (!res.ok) {
+      throw new Error(`status ${res.status}`);
+    } else {
+      outEl.textContent = `Vi har sendt en lenke til ${email}. Sett et passord der, kom tilbake hit og logg inn. La denne siden være åpen, så blir valgene dine stående.`;
+    }
+  } catch (err) {
+    console.error("Error requesting password link", err);
+    outEl.textContent = "Kunne ikke sende lenken. Prøv igjen.";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+const signupEmail = () => document.getElementById("signup-email").value.trim();
+
+document.getElementById("login-send-link").addEventListener("click", (event) => {
+  sendPasswordLink(loginEmailInput.value.trim() || signupEmail(), loginLinkStatusEl, event.currentTarget);
+});
+document.getElementById("existing-send-link").addEventListener("click", (event) => {
+  sendPasswordLink(signupEmail(), existingLinkStatusEl, event.currentTarget);
+});
+document.getElementById("existing-login").addEventListener("click", () => {
+  loginBox.hidden = false;
+  loginEmailInput.value = signupEmail();
+  loginToggleWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  loginPasswordInput.focus({ preventScroll: true });
+});
+
+// The receipt takes the form's place, and lists what went in and what did not.
+const showForm = () => {
+  receiptEl.hidden = true;
+  formEl.hidden = false;
+  introEl.hidden = false;
+  loginToggleWrap.hidden = false;
+  statusEl.textContent = "";
+  vakterEl.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+const receiptList = (heading, entries) => {
+  if (!entries.length) return [];
+  const list = textEl("ul", "signup-summary-list", "");
+  entries.forEach(({ title, lines }) => {
+    const item = textEl("li", "signup-summary-item", "");
+    const body = textEl("div", "signup-summary-body", "");
+    body.append(textEl("strong", "", title), ...lines.map((line) => textEl("span", "", line)));
+    item.appendChild(body);
+    list.appendChild(item);
+  });
+  return [textEl("h4", "signup-subheading", heading), list];
+};
+
+const showReceipt = ({ vakter, x1, returning }) => {
+  const sent = [];
+  const failed = [];
+  vakter.forEach(({ title, when, picks }) => {
+    const ok = picks.filter((pick) => pick.ok).map((pick) => pick.text);
+    const not = picks.filter((pick) => !pick.ok);
+    if (ok.length) sent.push({ title, lines: [when, ok.join(", ")] });
+    if (not.length) failed.push({ title, lines: [when, ...not.map((pick) => `${pick.text}: ${pick.reason}`)] });
+  });
+  if (x1) {
+    const entry = { title: "Vaktleder (X1)", lines: [x1.ok ? "Ønsket er registrert." : x1.reason] };
+    (x1.ok ? sent : failed).push(entry);
+  }
+
+  const heading = !failed.length
+    ? "Takk! Påmeldingen er sendt"
+    : sent.length
+      ? "Noe ble ikke registrert"
+      : "Ingen av valgene ble registrert";
+
+  let next = "";
+  if (sent.length) {
+    next = returning
+      ? "Vi går gjennom det nye, og du får beskjed når det er godkjent."
+      : "Vi går gjennom påmeldingen og gir deg beskjed på e-post når den er godkjent.";
+  }
+  if (!returning) {
+    next += " Sjekk e-posten din for en lenke til å sette et passord, så kan du logge inn her eller i appen.";
+  }
+
+  const again = textEl("button", "btn btn-secondary", failed.length ? "Velg på nytt" : "Meld på flere vakter");
+  again.type = "button";
+  again.addEventListener("click", showForm);
+
+  receiptEl.replaceChildren(
+    textEl("h4", "signup-receipt-title", heading),
+    ...receiptList("Ikke registrert", failed),
+    ...receiptList("Sendt inn", sent),
+    textEl("p", "signup-receipt-next", next.trim()),
+    again
+  );
+
+  formEl.hidden = true;
+  introEl.hidden = true;
+  loginToggleWrap.hidden = true;
+  receiptEl.hidden = false;
+  receiptEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  receiptEl.focus({ preventScroll: true });
+};
+
+// Untick everything that was just sent. The personal details stay for the next round.
+const clearChoices = () => {
+  allBoxes().forEach((box) => {
+    box.checked = false;
+    delete box.dataset.picked;
+  });
+  vakterEl.querySelectorAll(".oppgave-experience input").forEach((radio) => (radio.checked = false));
+  vakterEl.querySelectorAll(".oppgave-experience-notes").forEach((notes) => (notes.value = ""));
+  x1Checkbox.checked = false;
+  closeAllVakter();
+  updateAvailability();
 };
 
 const resetLogin = () => {
@@ -561,6 +779,8 @@ loginSubmitBtn.addEventListener("click", async () => {
 formEl.addEventListener("submit", async (event) => {
   event.preventDefault();
   statusEl.textContent = "";
+  existingEl.hidden = true;
+  existingLinkStatusEl.textContent = "";
 
   // Sent vakt by vakt, first choice first: the order they arrive in is the priority.
   const selectedSlotBoxes = vaktCards().flatMap((card) => inPriority(boxesIn(card)));
@@ -598,6 +818,15 @@ formEl.addEventListener("submit", async (event) => {
 
   submitButton.disabled = true;
   submitButton.textContent = "Sender …";
+
+  // Said as it was before this press: registering logs the visitor in for the rest of the visit.
+  const returning = isLoggedIn;
+  // Taken now, in the order the requests are sent, so that each answer lands on its own oppgave.
+  const receiptVakter = chosenVakter().map(({ boxes, shift }) => {
+    const texts = pickTexts(boxes);
+    return { title: shift.title, when: shiftWhen(shift), picks: texts.map((text) => ({ text })) };
+  });
+  const receiptPicks = receiptVakter.flatMap((vakt) => vakt.picks);
 
   const fieldErrorKeys = ["email", "first_name", "last_name", "phone", "address", "birthdate", "experience_notes", "about"];
 
@@ -658,11 +887,27 @@ formEl.addEventListener("submit", async (event) => {
       const registerBody = await registerResponse.json().catch(() => ({}));
 
       if (!registerResponse.ok) {
+        // The second test is for a server that doesn't send the code yet.
+        const taken =
+          registerBody?.code === "email_exists" || /already exists/.test(registerBody?.email?.[0] || "");
+        if (taken) {
+          existingEl.hidden = false;
+          existingEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
         const fieldError = fieldErrorKeys.map((field) => registerBody?.[field]?.[0]).find(Boolean);
         throw new Error(fieldError || registerBody?.detail || "Kunne ikke opprette bruker.");
       }
 
       accessToken = registerBody.access;
+
+      // Stay logged in for this visit (in memory only), so more vakter can be sent without a password.
+      isLoggedIn = true;
+      authAccessToken = accessToken;
+      loggedInUserId = registerBody.user.id;
+      document.getElementById("signup-email").disabled = true;
+      loginToggleBtn.hidden = true;
+      loginBox.hidden = true;
     }
 
     // Sequential, not Promise.all: the backend rejects a vakt that would
@@ -718,36 +963,16 @@ formEl.addEventListener("submit", async (event) => {
       }
     }
 
-    const failures = signupResults.filter((r) => !r.ok);
-    const reasons = failures.map((f) => f.detail).filter(Boolean).join(" ");
-    const x1Reason = x1Failed ? x1Detail || "Vaktleder (X1)-påmeldingen kunne ikke registreres." : "";
+    signupResults.forEach((result, index) => {
+      receiptPicks[index].ok = result.ok;
+      receiptPicks[index].reason = result.detail || "Kunne ikke registreres.";
+    });
+    const x1 = wantsX1
+      ? { ok: !x1Failed, reason: x1Detail || "Vaktleder (X1)-påmeldingen kunne ikke registreres." }
+      : null;
 
-    if (failures.length === 0 && !x1Failed) {
-      statusEl.textContent = isLoggedIn
-        ? "Takk! Opplysningene dine er oppdatert. Nye vakter går vi gjennom, og du får beskjed når de er godkjent."
-        : "Takk for at du melder deg! Vi går gjennom påmeldingen og gir deg beskjed når den er godkjent. Sjekk e-posten din for en lenke til å sette et passord, så kan du logge inn i appen og følge med.";
-      formEl.reset();
-      closeAllVakter();
-      // reset() restores values but not the disabled attribute we set on
-      // login, and clears the email value along with everything else --
-      // put it back so a still-logged-in visitor doesn't see a blank,
-      // disabled email field if they sign up for something else.
-      if (isLoggedIn) document.getElementById("signup-email").value = email;
-      // reset() doesn't fire change events, so re-run explicitly -- otherwise
-      // vakter disabled by the just-submitted selection would stay disabled.
-      updateAvailability();
-    } else if (isLoggedIn) {
-      const parts = [];
-      if (failures.length) parts.push(`${failures.length} av ${signups.length} oppgaver kunne ikke registreres. ${reasons}`);
-      if (x1Reason) parts.push(x1Reason);
-      statusEl.textContent = `Opplysningene dine ble oppdatert, men ${parts.join(" ")}`;
-    } else if (failures.length < signups.length) {
-      const parts = [`${failures.length} av ${signups.length} oppgaver kunne ikke registreres. ${reasons}`];
-      if (x1Reason) parts.push(x1Reason);
-      statusEl.textContent = `Kontoen din ble opprettet, men ${parts.join(" ")} Logg inn i appen for å velge på nytt.`;
-    } else {
-      statusEl.textContent = `Kontoen din ble opprettet, men oppgavene kunne ikke registreres. ${reasons} ${x1Reason} Logg inn i appen for å velge oppgaver.`;
-    }
+    clearChoices();
+    showReceipt({ vakter: receiptVakter, x1, returning });
   } catch (err) {
     console.error("Error signing up", err);
     statusEl.textContent = err.message || "Noe gikk galt. Prøv igjen.";
