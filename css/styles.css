@@ -492,157 +492,91 @@ section[id] {
   margin-bottom: 10px;
 }
 
-.oppgave-option {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 16px 18px;
-  border: 1.5px solid var(--cream-200);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.oppgave-option:hover { border-color: var(--gold-500); background: var(--cream-50); }
-.oppgave-option input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
-.oppgave-option-disabled { opacity: 0.55; cursor: not-allowed; }
-.oppgave-option-disabled:hover { border-color: var(--cream-200); background: none; }
-.oppgave-option-body { flex: 1; }
-.oppgave-option-title {
-  font-weight: 600;
-  color: var(--green-900);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.oppgave-option-meta { font-size: 0.88rem; color: var(--ink-600); margin-top: 4px; }
-.oppgave-option-reason { font-size: 0.85rem; color: #b91c1c; margin-top: 4px; }
-.badge-critical, .badge-full {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-.badge-critical { background: #fee2e2; color: #b91c1c; }
-.badge-full { background: var(--cream-200); color: var(--ink-600); }
-/* A vakt opens to show its oppgaver */
-.signup-vakt-group { display: grid; gap: 8px; }
-.signup-vakt-group .signup-vakt-group-title { margin-bottom: 2px; }
-.signup-vakt {
-  border: 1.5px solid var(--cream-200);
-  border-radius: var(--radius-md);
-  transition: border-color 0.15s ease;
-}
-.signup-vakt:hover, .signup-vakt.is-open { border-color: var(--gold-500); }
-.signup-vakt-chosen, .signup-vakt-chosen:hover, .signup-vakt-chosen.is-open { border-color: var(--green-700); }
-.signup-vakt-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 0;
-  background: none;
-  font-family: var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
-.signup-vakt-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.signup-vakt-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; color: var(--green-900); }
-.signup-vakt-time { font-size: 0.85rem; color: var(--ink-600); }
-.signup-vakt-summary { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 55%; }
-.signup-vakt-pick {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--green-700);
-  color: var(--cream-50);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.signup-vakt-unavailable { font-size: 0.78rem; color: var(--ink-400); }
-.signup-vakt-blocked .signup-vakt-main { opacity: 0.55; }
-.signup-vakt-chevron {
-  flex-shrink: 0;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid var(--ink-400);
-  border-bottom: 2px solid var(--ink-400);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
-}
-.signup-vakt.is-open .signup-vakt-chevron { transform: translateY(2px) rotate(225deg); }
-/* Grows from nothing; hidden while closed so it can't be tabbed into. */
-.signup-vakt-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows 0.2s ease, visibility 0s linear 0.2s;
-}
-.signup-vakt.is-open .signup-vakt-panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.2s ease; }
-.signup-vakt-panel-inner { min-height: 0; overflow: hidden; padding: 0 16px; }
-.signup-vakt.is-open .signup-vakt-panel-inner { padding-bottom: 16px; }
-.signup-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
-.signup-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 1.5px solid var(--cream-200);
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.signup-chip:hover { border-color: var(--gold-500); background: var(--cream-50); }
-.signup-chip:has(input:checked) { border-color: var(--green-700); background: var(--cream-100); }
-.signup-chip input { width: 18px; height: 18px; accent-color: var(--green-700); flex-shrink: 0; }
-.signup-chip-name { flex: 1; }
-.signup-chip-rank { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-700); color: var(--cream-50); font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
-.signup-chip-rank:empty { display: none; }
-.signup-chip-full { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-400); }
-.signup-chip-disabled { opacity: 0.45; cursor: not-allowed; }
-.signup-chip-disabled:hover { border-color: var(--cream-200); background: none; }
-.signup-vakt-reason { margin-top: 10px; font-size: 0.85rem; color: #b91c1c; }
-.signup-vakt-reason-note { color: var(--ink-600); }
-@media (max-width: 560px) {
-  .signup-card { padding: 28px 18px; }
-  /* Choices get their own line, so the date keeps its width. */
-  .signup-vakt-header { flex-wrap: wrap; row-gap: 8px; padding: 12px; }
-  .signup-vakt-summary { order: 1; flex-basis: 100%; max-width: none; justify-content: flex-start; }
-  .signup-vakt-summary:empty { display: none; }
-  .signup-vakt-panel-inner { padding: 0 12px; }
-  .signup-vakt.is-open .signup-vakt-panel-inner { padding-bottom: 12px; }
-  /* Each choice as wide as its name, so long names don't break mid-word. */
-  .signup-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .signup-chip { flex: 1 1 auto; min-height: 42px; gap: 8px; padding: 6px 10px; font-size: 0.88rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .signup-vakt-panel, .signup-vakt.is-open .signup-vakt-panel, .signup-vakt-chevron { transition: none; }
-}
+.signup-page { max-width: 760px; margin-top: 56px; margin-bottom: 80px; }
+.signup-page .signup-card { margin-top: 20px; }
+/* The layouts below set display, which would otherwise win over the hidden attribute. */
+.signup-card [hidden] { display: none; }
+.signup-page .section-lead { margin: 6px 0 0; }
+.signup-card .signup-intro { margin-bottom: 14px; }
+.signup-card .login-toggle { margin-bottom: 16px; }
+
+/* The three steps, and where one is */
+.signup-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0 0 20px; }
+.signup-steps li { text-align: center; font-size: 0.8rem; font-weight: 700; padding: 6px 4px; border-radius: 999px; background: var(--cream-100); color: var(--ink-700); }
+.signup-steps li[aria-current="step"] { background: var(--green-700); color: var(--cream-50); }
+.signup-card .signup-steps { scroll-margin-top: 90px; }
+.signup-step-title:focus { outline: none; }
+
+/* What to know before choosing, folded away until asked for */
+.signup-rules { margin-bottom: 12px; padding: 12px 14px 8px; border: 1.5px solid var(--cream-200); border-radius: var(--radius-md); font-size: 0.95rem; }
+.signup-rules summary, .signup-more summary { cursor: pointer; padding: 7px 0; font-weight: 600; color: var(--green-700); text-decoration: underline; }
+.signup-rules h4 { margin-top: 16px; color: var(--green-900); font-size: 0.95rem; }
+.signup-rules details p { margin-top: 4px; color: var(--ink-700); }
+.signup-about-list { font-size: 0.9rem; }
+.signup-about-list dt { font-weight: 600; color: var(--green-900); margin-top: 10px; }
+.signup-about-list dd { color: var(--ink-600); }
+
+/* A vakt or an oppgave: a whole row to tap */
+.signup-days, .signup-day, .signup-options, #signup-per-vakt { display: grid; gap: 8px; }
+.signup-days { gap: 18px; }
+.signup-day h4, #signup-per-vakt h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-600); }
+.signup-option { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 2px solid var(--cream-200); border-radius: var(--radius-md); background: var(--white); cursor: pointer; }
+.signup-option:hover { border-color: var(--gold-500); }
+.signup-option:has(input:checked) { border-color: var(--green-700); background: var(--cream-100); }
+.signup-option:has(input:focus-visible) { outline: 3px solid var(--gold-500); outline-offset: 2px; }
+.signup-option:has(input:disabled) { cursor: default; border-color: var(--cream-200); }
+.signup-option:has(input:disabled) .signup-option-title, .signup-option:has(input:disabled) .signup-option-meta { opacity: 0.6; }
+.signup-option input { width: 22px; height: 22px; accent-color: var(--green-700); flex-shrink: 0; }
+.signup-option-body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.signup-option-title { font-weight: 600; color: var(--ink-900); }
+.signup-option-meta { font-size: 0.86rem; color: var(--ink-600); }
+.signup-option-note { font-size: 0.85rem; font-weight: 600; color: var(--red-600); }
+.signup-option-rank { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green-700); color: var(--cream-50); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+/* How many are signed up on a vakt, when the event shows it */
+.signup-signed { font-size: 0.86rem; font-weight: 600; color: var(--green-700); }
+.signup-signed-missing { color: var(--red-600); }
+
+#signup-tasks { margin-bottom: 20px; }
+#signup-x1 { margin-bottom: 8px; }
+.signup-vakt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border: 1.5px solid var(--cream-200); border-radius: var(--radius-md); font-size: 0.92rem; }
+.signup-vakt-row > div { display: grid; gap: 2px; min-width: 0; }
+
+.signup-summary-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; }
+.signup-summary-item { padding: 10px 14px; border: 1px solid var(--cream-200); border-radius: var(--radius-md); font-size: 0.92rem; }
+.signup-summary-body { display: grid; gap: 2px; min-width: 0; }
+.signup-summary-when { font-size: 0.82rem; color: var(--ink-600); }
+.signup-known { padding: 14px 16px; border-radius: var(--radius-md); background: var(--cream-100); font-size: 0.95rem; }
+.signup-fields-pair { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 18px; }
+.signup-more { margin-bottom: 8px; }
+.signup-more .signup-fields { margin: 14px 0 0; }
+
+/* Back and on: stays at the bottom of the screen while the card is in view */
+.signup-bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 16px -40px -40px; padding: 14px 40px calc(14px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--cream-200); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.signup-count { flex: 1; min-width: 0; font-size: 0.88rem; color: var(--ink-700); }
+.signup-back { background: var(--cream-100); color: var(--green-700); }
+.signup-bar .btn-primary:disabled { background: var(--cream-200); color: var(--ink-600); box-shadow: none; transform: none; }
 
 /* A button that reads as a link, inside the signup form. */
 .signup-link { font-size: 0.88rem; text-decoration: underline; }
-.signup-about-list { margin-top: 2px; font-size: 0.88rem; }
-.signup-about-list dt { font-weight: 600; color: var(--green-900); margin-top: 8px; }
-.signup-about-list dd { color: var(--ink-600); }
-
-.signup-summary { margin-bottom: 20px; }
-.signup-summary-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 8px 0 0; }
-.signup-summary-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--cream-200); border-radius: var(--radius-md); font-size: 0.92rem; }
-.signup-summary-body { display: grid; gap: 2px; min-width: 0; }
-.signup-summary-when { font-size: 0.82rem; color: var(--ink-600); }
 .signup-existing { margin-top: 14px; padding: 16px; border: 1px solid var(--gold-500); border-radius: var(--radius-md); background: var(--cream-50); }
 .signup-existing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.signup-receipt { scroll-margin-top: 90px; }
 .signup-receipt:focus { outline: none; }
 .signup-receipt-title { font-family: var(--font-display); font-size: 1.3rem; color: var(--green-900); }
 .signup-receipt-next { margin: 20px 0 16px; color: var(--ink-600); }
+@media (max-width: 560px) {
+  .signup-page { margin-top: 18px; padding: 0 12px; }
+  .signup-page > h2 { font-size: 1.55rem; }
+  .signup-page > .eyebrow, .signup-page > .section-lead { display: none; }
+  .signup-page .signup-card { margin-top: 12px; }
+  .signup-card { padding: 16px 14px; }
+  .signup-card .signup-steps { margin-bottom: 12px; }
+  .signup-bar { margin: 16px -14px -16px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+}
 
 .oppgave-experience {
-  margin-top: 12px;
+  margin: 12px 0;
+  min-width: 0;
   padding: 14px;
   background: var(--cream-50);
   border-radius: var(--radius-sm);
@@ -693,8 +627,6 @@ section[id] {
   border-radius: var(--radius-md);
 }
 .login-box .signup-fields { margin-bottom: 14px; }
-
-.signup-x1 { margin-top: 8px; margin-bottom: 8px; }
 
 /* Min plan (min-plan.html): where a volunteer was placed, with a way to message the planners */
 .plan-list { display: grid; gap: 14px; margin-bottom: 20px; }

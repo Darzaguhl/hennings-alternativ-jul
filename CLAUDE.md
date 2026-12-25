@@ -71,11 +71,11 @@ js/config.js         Sets window.API_BASE_URL / window.ADMIN_URL. Committed
 js/main.js           index.html only: year stamp, admin link, nav toggle,
                      newsletter form (currently a stub, no email service
                      wired up yet)
-js/signup.js         pamelding.html only: loads the active event's
-                     vakter/oppgaver from the public API, live-validates
-                     vakt combinations and X1 eligibility, handles both
-                     anonymous registration and returning-volunteer login,
-                     submits signups
+js/signup.js         pamelding.html only: the three-step signup (vakter,
+                     oppgaver, send). Loads the active event from the public
+                     API, live-validates vakt combinations and X1
+                     eligibility, handles both anonymous registration and
+                     returning-volunteer login, submits signups
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
 js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows
@@ -138,11 +138,18 @@ change usually needs to be applied to all three HTML files by hand.
   from time overlap — see the model's docstring on the backend, two shifts
   can genuinely overlap in time and still be a legal combination), the most
   vakter in a row (default 2), the most oppgaver per vakt (default 2),
-  "Hva som helst" (an oppgave with `is_flexible`) being exclusive with
-  specific oppgaver on the same vakt, and X1 (vaktleder) eligibility
-  (default ≥3 distinct vakter total, ≥2 of them with `vakt_number` in
-  5–10). The picker is vakt-first: open a vakt, then tick its
-  oppgaver.
+  "Hva som helst" (an oppgave with `is_flexible`) coming on top of the
+  choices as a fallback, and X1 (vaktleder) eligibility (default ≥3
+  distinct vakter total, ≥2 of them with `vakt_number` in 5–10).
+- **The signup is three steps in one form** (`pamelding.html`): tick the
+  vakter, choose oppgaver once for all of them (changeable per vakt), then
+  review and send. Step 2 is skipped when no chosen vakt has more than one
+  specific oppgave. Each step is a browser history entry, so the phone's
+  back button goes one step back. A logged-in volunteer's earlier vakter
+  come from `/api/events/{id}/my-schedule/`.
+- **Vakt counts** («12 av 20 påmeldt · mangler 8») come from each public
+  shift's `signed_up`/`needed`; both are null when the event has turned
+  them off (dashboard → Arrangement → Påmelding).
 - **Auth tokens on `pamelding.html` are in-memory only** (module-level
   `let`, never `localStorage`/`sessionStorage`) — this is a one-shot
   form-fill page, not a maintained session, by design.
