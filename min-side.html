@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Min side – Hennings Alternativ Jul</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Hopp til innhold</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="Alternativ Jul" class="logo-mark">
+      <span class="logo-text">Hennings<br><strong>Alternativ Jul</strong></span>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="btn btn-text" id="me-logout" hidden>Logg ut</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container me-page">
+    <h2 id="me-title">Min side</h2>
+    <p id="me-loading" class="signup-loading" hidden>Henter siden din …</p>
+    <p id="me-error" class="signup-error" role="alert" hidden></p>
+
+    <div class="signup-card" id="me-login" hidden>
+      <p class="signup-intro">Logg inn for å se vaktene dine og endre opplysningene dine.</p>
+      <form id="me-login-form">
+        <div class="signup-fields">
+          <div class="signup-field">
+            <label class="signup-label" for="me-email">E-post</label>
+            <input class="signup-input" type="email" id="me-email" required autocomplete="username">
+          </div>
+          <div class="signup-field">
+            <label class="signup-label" for="me-password">Passord</label>
+            <input class="signup-input" type="password" id="me-password" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="me-login-submit">Logg inn</button>
+        <p class="signup-status" id="me-login-status" role="status" aria-live="polite"></p>
+      </form>
+      <button type="button" class="btn btn-text signup-link" id="me-send-link">Har du ikke passord, eller har du glemt det? Send meg en lenke</button>
+      <p class="signup-status" id="me-link-status" role="status" aria-live="polite"></p>
+      <p class="me-new">Ikke frivillig ennå? <a href="pamelding.html">Meld deg på</a>.</p>
+    </div>
+
+    <div id="me-content" hidden>
+      <section class="signup-card" aria-labelledby="me-vakter-heading">
+        <h3 id="me-vakter-heading">Mine vakter</h3>
+        <p class="signup-status" id="me-vakter-status" role="status" aria-live="polite"></p>
+        <p id="me-no-vakter" class="signup-empty" hidden>Du er ikke meldt på noen vakter ennå.</p>
+        <ul class="me-vakter" id="me-vakter"></ul>
+        <a class="btn btn-primary" id="me-more" href="pamelding.html">Meld deg på flere vakter</a>
+        <details class="me-past" id="me-past" hidden>
+          <summary>Tidligere vakter</summary>
+          <ul class="me-vakter" id="me-past-vakter"></ul>
+        </details>
+      </section>
+
+      <section class="signup-card" id="me-info" aria-labelledby="me-info-heading" hidden>
+        <h3 id="me-info-heading">Praktisk informasjon</h3>
+        <p class="me-info-text" id="me-info-text"></p>
+      </section>
+
+      <section class="signup-card" aria-labelledby="me-profile-heading">
+        <h3 id="me-profile-heading">Profilen min</h3>
+        <p class="signup-intro" id="me-years" hidden></p>
+        <form id="me-profile-form">
+          <div class="signup-fields">
+            <div class="signup-fields signup-fields-pair">
+              <div class="signup-field">
+                <label class="signup-label" for="me-first-name">Fornavn</label>
+                <input class="signup-input" type="text" id="me-first-name" required autocomplete="given-name">
+              </div>
+              <div class="signup-field">
+                <label class="signup-label" for="me-last-name">Etternavn</label>
+                <input class="signup-input" type="text" id="me-last-name" required autocomplete="family-name">
+              </div>
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-own-email">E-post</label>
+              <input class="signup-input" type="email" id="me-own-email" disabled>
+              <span class="signup-hint">E-posten er innloggingen din. Skal den endres, ta kontakt med oss.</span>
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-phone">Telefon</label>
+              <input class="signup-input" type="tel" id="me-phone" autocomplete="tel">
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-birthdate">Fødselsdato</label>
+              <input class="signup-input" type="date" id="me-birthdate" autocomplete="bday">
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-address">Adresse</label>
+              <input class="signup-input" type="text" id="me-address" autocomplete="street-address">
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-qualifications">Kvalifikasjoner</label>
+              <textarea class="signup-input signup-textarea" id="me-qualifications"></textarea>
+            </div>
+            <div class="signup-field">
+              <label class="signup-label" for="me-about">Fortell litt om deg selv</label>
+              <textarea class="signup-input signup-textarea" id="me-about"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="me-save">Lagre</button>
+          <p class="signup-status" id="me-save-status" role="status" aria-live="polite"></p>
+        </form>
+        <button type="button" class="btn btn-text signup-link" id="me-change-password">Bytt passord: send meg en lenke</button>
+        <p class="signup-status" id="me-password-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year"></span> Hennings Alternativ Jul. Med varme fra Oslo.</p>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/min-side.js"></script>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -388,6 +388,11 @@ section[id] {
 .vakt-label { font-weight: 600; color: var(--ink-900); }
 .vakt-time { color: var(--gold-600); font-variant-numeric: tabular-nums; }
 .vakt-desc { color: var(--ink-600); }
+/* How many are signed up, to the right of each row, when the arrangement shows it (js/vakt-counts.js) */
+.vakt-groups.has-counts .vakt-list li { grid-template-columns: 110px 190px 1fr 210px; }
+.vakt-count { display: grid; gap: 2px; justify-items: end; text-align: right; font-weight: 600; color: var(--green-700); font-variant-numeric: tabular-nums; }
+.vakt-count-missing { color: var(--red-600); }
+.vakt-oppgaver { display: block; margin-top: 4px; font-size: 0.82rem; color: var(--ink-600); }
 .vakt-note {
   margin-top: 32px;
   color: var(--ink-600);
@@ -397,10 +402,11 @@ section[id] {
 .vakt-note strong { color: var(--ink-900); }
 
 @media (max-width: 720px) {
-  .vakt-list li {
+  .vakt-list li, .vakt-groups.has-counts .vakt-list li {
     grid-template-columns: 1fr;
     gap: 2px;
   }
+  .vakt-count { justify-items: start; text-align: left; }
 }
 
 /* ========== Volunteer ========== */
@@ -572,6 +578,39 @@ section[id] {
   .signup-card { padding: 16px 14px; }
   .signup-card .signup-steps { margin-bottom: 12px; }
   .signup-bar { margin: 16px -14px -16px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+}
+
+/* ========== Min side ========== */
+.me-page { max-width: 760px; margin-top: 40px; margin-bottom: 80px; }
+.me-page .signup-card { margin-top: 20px; }
+/* .btn and the layouts set display, which would otherwise win over the hidden attribute. */
+.me-page [hidden], .header-actions [hidden], .signup-whoami[hidden] { display: none; }
+.me-page .signup-fields-pair { margin-bottom: 0; }
+.me-new { margin-top: 16px; color: var(--ink-600); }
+.me-new a { color: var(--green-700); text-decoration: underline; }
+.me-vakter { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 0 18px; }
+.me-vakt { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 1.5px solid var(--cream-200); border-radius: var(--radius-md); }
+.me-vakt h4 { color: var(--green-900); font-size: 1rem; }
+.me-when { font-size: 0.9rem; color: var(--ink-700); }
+.me-meta { font-size: 0.86rem; color: var(--ink-600); }
+.me-placed { font-weight: 600; color: var(--green-900); }
+.me-badge { padding: 2px 10px; border-radius: 999px; background: var(--green-700); color: var(--cream-50); font-size: 0.78rem; font-weight: 700; }
+.me-badge-waiting { background: var(--cream-200); color: var(--ink-900); }
+.me-instructions { font-size: 0.9rem; color: var(--ink-700); }
+.me-instructions summary, .me-past summary { cursor: pointer; padding: 6px 0; font-weight: 600; color: var(--green-700); text-decoration: underline; }
+.me-instructions p, .me-info-text { white-space: pre-line; }
+.me-withdraw .btn-text { padding: 6px 0; text-decoration: underline; }
+.me-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
+.me-confirm p { width: 100%; }
+.me-past { margin-top: 16px; }
+.me-request { font-weight: 600; color: var(--ink-900); margin-top: 6px; }
+.me-withdraw { display: grid; justify-items: start; width: 100%; }
+.me-request-form { display: grid; gap: 6px; width: 100%; margin-top: 6px; }
+.signup-whoami { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 14px; }
+.signup-whoami .btn-text { padding: 4px 0; text-decoration: underline; }
+@media (max-width: 560px) {
+  .me-page { margin-top: 18px; padding: 0 12px; }
+  .me-page .signup-card { margin-top: 12px; padding: 16px 14px; }
 }
 
 .oppgave-experience {

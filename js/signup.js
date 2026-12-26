@@ -54,6 +54,7 @@ let isLoggedIn = false;
 let authAccessToken = null;
 let loggedInUserId = null;
 let currentEventId = null;
+let countWord = "påmeldt"; // what the numbers count, as the event says
 
 // ---- What has been chosen ----
 let chosen = new Set(); // vakt ids ticked in step 1
@@ -225,11 +226,12 @@ const keepingFocus = (draw) => {
   }
 };
 
-// «12 av 20 påmeldt · mangler 8». Nothing when the event doesn't show the numbers.
+// «12 av 20 påmeldt · mangler 8», or «godkjent» where only those are counted. Nothing when the event doesn't show
+// the numbers.
 const signedEl = (shift) => {
   if (shift.signed_up === null || shift.signed_up === undefined) return null;
   const missing = shift.needed ? Math.max(shift.needed - shift.signed_up, 0) : 0;
-  const text = shift.needed ? `${shift.signed_up} av ${shift.needed} påmeldt` : `${shift.signed_up} påmeldt`;
+  const text = shift.needed ? `${shift.signed_up} av ${shift.needed} ${countWord}` : `${shift.signed_up} ${countWord}`;
   return textEl(
     "span",
     missing ? "signup-signed signup-signed-missing" : "signup-signed",
@@ -301,6 +303,14 @@ const setWish = (wish) => {
   render();
 };
 
+// The number on an oppgave, when the event shows it and the list is for one vakt: across several vakter one number
+// would say nothing.
+const countOn = (vakter, skillId) => {
+  if (vakter.length !== 1) return null;
+  const count = specificOf(vakter[0]).find((slot) => slot.skill === skillId)?.signup_count;
+  return count === null || count === undefined ? null : textEl("span", "signup-signed", `${count} ${countWord}`);
+};
+
 const renderTasks = () => {
   const vakter = editing === null ? choiceVakter() : [editing];
   // One row per oppgave, however many vakter it is offered on; full only if full on all of them.
@@ -346,6 +356,7 @@ const renderTasks = () => {
           lines: [
             textEl("span", "signup-option-title", task.name + (task.full ? " (fullt)" : "")),
             task.summary ? textEl("span", "signup-option-meta", task.summary) : null,
+            countOn(vakter, task.id),
           ],
         })
       );
@@ -584,6 +595,7 @@ const renderAboutTasks = (slots) => {
 
 const takeEvent = (event) => {
   currentEventId = event.id;
+  countWord = event.vakt_counts_mode === "approved" ? "godkjent" : "påmeldt";
   conflictPairs = (event.conflicts || []).map((c) => [c.shift_a, c.shift_b]);
   readRules(event);
 
@@ -627,6 +639,7 @@ const loadEvent = async () => {
     stepsEl.hidden = false;
     titleEl.hidden = false;
     render();
+    resumeLogin();
   } catch (err) {
     console.error("Error loading event", err);
     loadingEl.hidden = true;
@@ -635,9 +648,25 @@ const loadEvent = async () => {
   }
 };
 
+// Already logged in on «Min side» in this tab: no need to ask again.
+const resumeLogin = async () => {
+  if (!window.Session.loggedIn()) return;
+  try {
+    const access = await window.Session.renew();
+    if (access) await completeLogin(access);
+  } catch (err) {
+    console.error("Error resuming login", err);
+  }
+};
+
 loadEvent();
 
 // ---- Logging in ----
+byId("signup-logout").addEventListener("click", () => {
+  window.Session.clear();
+  window.location.reload();
+});
+
 loginToggleBtn.addEventListener("click", () => {
   loginBox.hidden = !loginBox.hidden;
   loginStatusEl.textContent = "";
@@ -682,6 +711,7 @@ const completeLogin = async (accessToken, created = false) => {
 
   isLoggedIn = true;
   loggedInUserId = me.id;
+  byId("signup-whoami").hidden = false;
 
   byId("signup-first-name").value = me.first_name || "";
   byId("signup-last-name").value = me.last_name || "";
@@ -775,6 +805,8 @@ byId("existing-login").addEventListener("click", () => {
 });
 
 const resetLogin = () => {
+  window.Session.clear();
+  byId("signup-whoami").hidden = true;
   isLoggedIn = false;
   authAccessToken = null;
   loggedInUserId = null;
@@ -795,14 +827,7 @@ const logIn = async () => {
   loginSubmitBtn.textContent = "Logger inn …";
 
   try {
-    const tokenResponse = await fetch(`${API_BASE_URL}/api/token/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!tokenResponse.ok) throw new Error("Feil e-post eller passord.");
-    const tokenBody = await tokenResponse.json();
-    await completeLogin(tokenBody.access);
+    await completeLogin(await window.Session.login(email, password));
   } catch (err) {
     console.error("Error logging in", err);
     resetLogin();
@@ -1042,7 +1067,9 @@ formEl.addEventListener("submit", async (event) => {
 
       accessToken = registerBody.access;
 
-      // Stay logged in for this visit (in memory only), so more vakter can be sent without a password.
+      // Stay logged in for this visit, so more vakter can be sent, and Min side opened, without a password.
+      window.Session.save(registerBody);
+      byId("signup-whoami").hidden = false;
       isLoggedIn = true;
       authAccessToken = accessToken;
       loggedInUserId = registerBody.user.id;

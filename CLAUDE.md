@@ -14,7 +14,8 @@ lives in this repo:
   `/api/oppgave-slots/{id}/signup/`, `/api/x1-signups/`,
   `/api/password-setup/...`, etc.
 - Admin dashboard — repo `hennings-alternativ-jul-admin` (React/Vite). Linked
-  from the header's "Admin" button via `window.ADMIN_URL`.
+  from the front page footer's "Admin" link via `window.ADMIN_URL`. Only organisers
+  and oppgaveledere get past its login; volunteers are sent to `min-side.html`.
 
 When a task needs backend or admin-dashboard changes, that's a different
 repo/checkout — don't go looking for Django or React source in here.
@@ -59,6 +60,8 @@ pamelding.html       Volunteer signup form (its own page, linked from
 set-password.html    Lets a volunteer who registered passwordless set a
                      password afterward, so they can log into the mobile
                      app. Reached via a link emailed by the backend.
+min-side.html        «Min side»: a volunteer logs in to see their vakter,
+                     take themselves off one, and edit their profile
 min-plan.html        «Min plan»: where a volunteer was told they are placed, with a
                      feedback form. Reached from the link in the «Din plassering»
                      e-mail (the secret token is in the #fragment); not a login
@@ -71,11 +74,17 @@ js/config.js         Sets window.API_BASE_URL / window.ADMIN_URL. Committed
 js/main.js           index.html only: year stamp, admin link, nav toggle,
                      newsletter form (currently a stub, no email service
                      wired up yet)
+js/vakt-counts.js    index.html only: the number signed up beside each row under
+                     «Vakter» (rows name their vakter in data-vakter)
 js/signup.js         pamelding.html only: the three-step signup (vakter,
                      oppgaver, send). Loads the active event from the public
                      API, live-validates vakt combinations and X1
                      eligibility, handles both anonymous registration and
                      returning-volunteer login, submits signups
+js/session.js        min-side.html and pamelding.html: the volunteer's login
+                     (sessionStorage), token renewal, authorised fetch
+js/min-side.js       min-side.html only: own vakter (status, placement,
+                     withdraw), practical information, profile
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
 js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows
@@ -149,10 +158,23 @@ change usually needs to be applied to all three HTML files by hand.
   come from `/api/events/{id}/my-schedule/`.
 - **Vakt counts** («12 av 20 påmeldt · mangler 8») come from each public
   shift's `signed_up`/`needed`; both are null when the event has turned
-  them off (dashboard → Arrangement → Påmelding).
-- **Auth tokens on `pamelding.html` are in-memory only** (module-level
-  `let`, never `localStorage`/`sessionStorage`) — this is a one-shot
-  form-fill page, not a maintained session, by design.
+  them off (dashboard → Arrangement → Påmelding). The same place decides
+  whether only approved signups count (`vakt_counts_mode`, which turns
+  «påmeldt» into «godkjent») and whether numbers per oppgave are shown
+  (`slot.signup_count`, null by default).
+- **The front page's vakt list is written by hand.** Numbers are matched to
+  it by the code a vakt's title starts with («Vakt 1.A – …» ↔
+  `data-vakter="1.A,1.B"`), so a renamed or added vakt needs the row updated.
+- **Taking yourself off a vakt** depends on the event: where
+  `cancel_needs_approval` is on (the default), «Min side» asks for a written
+  reason (`/api/shifts/{id}/cancel-request/`) and the volunteer stays on the
+  vakt until a planner answers; otherwise they withdraw themselves. Send
+  `via: "web"` with both, so planners see where it came from. The server
+  enforces the rule.
+- **The volunteer's login is kept in `sessionStorage`** (`js/session.js`),
+  shared by `min-side.html` and `pamelding.html`, so it ends when the tab is
+  closed. Never `localStorage`. `min-plan.html` keeps its link token in
+  memory only.
 - All user-facing strings are Norwegian (Bokmål), matching the rest of the
   copy's tone: warm, direct, non-corporate.
 

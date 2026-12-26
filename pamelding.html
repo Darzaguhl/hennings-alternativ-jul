@@ -21,6 +21,9 @@
       <img src="images/logo.png" alt="Alternativ Jul" class="logo-mark">
       <span class="logo-text">Hennings<br><strong>Alternativ Jul</strong></span>
     </a>
+    <div class="header-actions">
+      <a href="min-side.html" class="btn btn-text">Min side</a>
+    </div>
   </div>
 </header>
 
@@ -98,6 +101,11 @@
             <dl class="signup-about-list" id="signup-about-list"></dl>
           </details>
         </div>
+      </div>
+
+      <div class="signup-whoami" id="signup-whoami" hidden>
+        <a class="btn btn-text" href="min-side.html">Gå til Min side</a>
+        <button type="button" class="btn btn-text" id="signup-logout">Logg ut</button>
       </div>
 
       <div class="login-toggle" id="login-toggle-wrap" hidden>
@@ -236,6 +244,7 @@
 </footer>
 
 <script src="js/config.js"></script>
+<script src="js/session.js"></script>
 <script src="js/signup.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
