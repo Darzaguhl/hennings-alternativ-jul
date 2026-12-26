@@ -12,8 +12,15 @@
   const logoutBtn = byId("me-logout");
   const vakterStatus = byId("me-vakter-status");
 
+  // The name tag colours, as the dashboard shows them; the server sends the Norwegian name.
+  const TAG_COLOURS = {
+    hvit: "#ffffff", gul: "#f2c94c", oransje: "#f2994a", "rød": "#d64545", rosa: "#f2a0c0", lilla: "#9b6bcc",
+    "lyseblå": "#a9d8f5", "blå": "#3b7dd8", turkis: "#2bb5b0", "grønn": "#3fa34d", brun: "#8d6e4c", "grå": "#9a9a9a",
+    svart: "#222222",
+  };
+
   let me = null;
-  let eventId = null;
+  let event = null; // the arrangement the website is signing up to, as the public sees it
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -32,6 +39,32 @@
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
   const clock = (time) => time.slice(0, 5);
+
+  const say = (message) => {
+    vakterStatus.textContent = message;
+    if (message) vakterStatus.scrollIntoView({ block: "nearest" });
+  };
+
+  // A change to a vakt: send it, read the vakter again, and say how it went.
+  const change = async (path, options, done) => {
+    say("Sender …");
+    let problem = "";
+    try {
+      const response = await ask(path, {
+        ...options,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(options.body),
+      });
+      if (!response.ok) problem = (await response.json().catch(() => null))?.detail || "Det gikk ikke. Prøv igjen.";
+    } catch (err) {
+      if (err.message === "logged out") return false;
+      console.error("Error changing a vakt", err);
+      problem = "Fikk ikke kontakt. Prøv igjen.";
+    }
+    await loadVakter().catch((err) => console.error("Error reloading vakter", err));
+    say(problem || done);
+    return !problem;
+  };
 
   const showLogin = (message = "") => {
     me = null;
@@ -82,7 +115,7 @@
   };
 
   const withdraw = async (vakt) => {
-    vakterStatus.textContent = "Melder deg av …";
+    say("Melder deg av …");
     let problem = "";
     // One at a time: the server looks at what is left on the vakt after each.
     for (const signup of vakt.signups) {
@@ -100,8 +133,7 @@
       }
     }
     await loadVakter().catch((err) => console.error("Error reloading vakter", err));
-    vakterStatus.textContent = problem || `Du er meldt av ${vakt.shift_title}.`;
-    vakterStatus.scrollIntoView({ block: "nearest" });
+    say(problem || `Du er meldt av ${vakt.shift_title}.`);
   };
 
   const withdrawControls = (vakt) => {
@@ -133,25 +165,8 @@
   };
 
   // Where a signup is binding: a request with a message, which we answer. They stay on the vakt until then.
-  const sendRequest = async (vakt, method, message, done) => {
-    vakterStatus.textContent = "Sender …";
-    let problem = "";
-    try {
-      const response = await ask(`/api/shifts/${vakt.id}/cancel-request/`, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, via: "web" }),
-      });
-      if (!response.ok) problem = (await response.json().catch(() => null))?.detail || "Det gikk ikke. Prøv igjen.";
-    } catch (err) {
-      if (err.message === "logged out") return;
-      console.error("Error with cancel request", err);
-      problem = "Fikk ikke kontakt. Prøv igjen.";
-    }
-    await loadVakter().catch((err) => console.error("Error reloading vakter", err));
-    vakterStatus.textContent = problem || done;
-    vakterStatus.scrollIntoView({ block: "nearest" });
-  };
+  const sendRequest = (vakt, method, message, done) =>
+    change(`/api/shifts/${vakt.id}/cancel-request/`, { method, body: { message, via: "web" } }, done);
 
   const requestControls = (vakt, request) => {
     const wrap = el("div", "me-withdraw");
@@ -168,24 +183,39 @@
       return wrap;
     }
 
-    const start = el("button", "btn btn-text signup-link", "Jeg kan ikke komme");
+    wrap.append(
+      messageForm({
+        id: `me-reason-${vakt.id}`,
+        open: "Jeg kan ikke komme",
+        question: "Hvorfor kan du ikke komme?",
+        hint: "Påmeldingen er bindende. Du står på vakten til vi har svart deg.",
+        submit: "Send forespørsel",
+        send: (text) => sendRequest(vakt, "POST", text, "Forespørselen er sendt. Du får beskjed når vi har svart."),
+      })
+    );
+    return wrap;
+  };
+
+  // A link that opens a form with one text field.
+  const messageForm = ({ id, open: openText, question, hint: hintText, submit, send: sendText }) => {
+    const wrap = el("div", "me-withdraw");
+    const start = el("button", "btn btn-text signup-link", openText);
     start.type = "button";
     const form = el("form", "me-request-form");
     form.hidden = true;
-    const label = el("label", "signup-label", "Hvorfor kan du ikke komme?");
+    const label = el("label", "signup-label", question);
     const text = el("textarea", "signup-input signup-textarea");
-    text.id = `me-reason-${vakt.id}`;
+    text.id = id;
     text.required = true;
     text.maxLength = 1000;
-    label.htmlFor = text.id;
-    const hint = el("p", "signup-hint", "Påmeldingen er bindende. Du står på vakten til vi har svart deg.");
-    const send = el("button", "btn btn-primary", "Send forespørsel");
+    label.htmlFor = id;
+    const send = el("button", "btn btn-primary", submit);
     send.type = "submit";
     const cancel = el("button", "btn btn-text", "Avbryt");
     cancel.type = "button";
     const buttons = el("div", "me-confirm");
     buttons.append(send, cancel);
-    form.append(label, text, hint, buttons);
+    form.append(label, text, el("p", "signup-hint", hintText), buttons);
     const toggle = (asking) => {
       form.hidden = !asking;
       start.hidden = asking;
@@ -193,34 +223,148 @@
     };
     start.addEventListener("click", () => toggle(true));
     cancel.addEventListener("click", () => toggle(false));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    form.addEventListener("submit", (submitted) => {
+      submitted.preventDefault();
       if (!text.value.trim()) {
         text.value = "";
         form.reportValidity();
         return;
       }
       send.disabled = true;
-      sendRequest(vakt, "POST", text.value.trim(), "Forespørselen er sendt. Du får beskjed når vi har svart.");
+      sendText(text.value.trim());
     });
     wrap.append(start, form);
     return wrap;
   };
 
-  const vaktCard = (vakt, past, leaving) => {
+  // Changing which oppgaver one wants on a vakt, first choice first. Null when there is nothing to choose between.
+  const oppgaveControls = (vakt) => {
+    const slots = (event.oppgave_slots || []).filter((slot) => slot.shift === vakt.id);
+    if (slots.length < 2) return null;
+    const specific = slots.filter((slot) => !slot.is_flexible);
+    const flexible = slots.find((slot) => slot.is_flexible);
+    const limit = event.max_oppgaver_per_vakt || specific.length;
+    const held = new Set(vakt.signups.map((s) => s.slot));
+    let picked = [...vakt.signups]
+      .filter((s) => !s.is_flexible)
+      .sort((a, b) => a.choice - b.choice)
+      .map((s) => s.slot);
+
+    const wrap = el("div", "me-withdraw");
+    const start = el("button", "btn btn-text signup-link", "Endre oppgaver");
+    start.type = "button";
+    const form = el("form", "me-request-form");
+    form.hidden = true;
+    form.append(
+      el("p", "signup-hint", limit < specific.length ? `Velg inntil ${limit}, den du helst vil ha først.` : "Velg i den rekkefølgen du helst vil ha dem.")
+    );
+
+    const option = (slot, name) => {
+      const label = el("label", "me-option");
+      const box = el("input");
+      box.type = "checkbox";
+      const body = el("span", "me-option-body");
+      body.append(el("strong", null, name));
+      if (slot.skill_summary && !slot.is_flexible) body.append(el("span", "me-meta", slot.skill_summary));
+      const number = el("span", "me-option-number");
+      label.append(box, body, number);
+      form.append(label);
+      return { slot, box, number, label };
+    };
+    const options = specific.map((slot) =>
+      option(slot, slot.is_full && !held.has(slot.id) ? `${slot.skill_name} (full)` : slot.skill_name)
+    );
+    const anything = flexible ? option(flexible, flexible.skill_name) : null;
+    if (anything) anything.box.checked = held.has(flexible.id);
+
+    const paint = () => {
+      options.forEach(({ slot, box, number }) => {
+        const place = picked.indexOf(slot.id);
+        box.checked = place >= 0;
+        number.textContent = place >= 0 ? `${place + 1}.` : "";
+        box.disabled = place < 0 && (picked.length >= limit || (slot.is_full && !held.has(slot.id)));
+      });
+    };
+    options.forEach(({ slot, box }) =>
+      box.addEventListener("change", () => {
+        picked = box.checked ? [...picked, slot.id] : picked.filter((id) => id !== slot.id);
+        paint();
+      })
+    );
+    paint();
+
+    const save = el("button", "btn btn-primary", "Lagre oppgavene");
+    save.type = "submit";
+    const cancel = el("button", "btn btn-text", "Avbryt");
+    cancel.type = "button";
+    const buttons = el("div", "me-confirm");
+    buttons.append(save, cancel);
+    form.append(buttons);
+    start.addEventListener("click", () => {
+      form.hidden = false;
+      start.hidden = true;
+      form.querySelector("input:not(:disabled)")?.focus();
+    });
+    cancel.addEventListener("click", () => loadVakter().catch((err) => console.error("Error reloading vakter", err)));
+    form.addEventListener("submit", (submitted) => {
+      submitted.preventDefault();
+      const flex = Boolean(anything?.box.checked);
+      if (!picked.length && !flex) {
+        say("Velg minst én oppgave.");
+        return;
+      }
+      save.disabled = true;
+      change(
+        `/api/shifts/${vakt.id}/my-oppgaver/`,
+        { method: "PUT", body: { slots: picked, flexible: flex, via: "web" } },
+        `Oppgavene dine på ${vakt.shift_title} er lagret.`
+      );
+    });
+    wrap.append(start, form);
+    return wrap;
+  };
+
+  const feedbackControls = (vakt) =>
+    messageForm({
+      id: `me-feedback-${vakt.id}`,
+      open: "Gi tilbakemelding på plasseringen",
+      question: "Hva vil du si til oss?",
+      hint: "De som planlegger vakten leser det.",
+      submit: "Send",
+      send: (message) =>
+        change(
+          `/api/events/${event.id}/feedback/`,
+          { method: "POST", body: { shift: vakt.id, message } },
+          "Takk, tilbakemeldingen er sendt."
+        ),
+    });
+
+  const colourTag = (name) => {
+    if (!TAG_COLOURS[name]) return null;
+    const tag = el("p", "me-meta me-colour");
+    const dot = el("span", "me-colour-dot");
+    dot.style.background = TAG_COLOURS[name];
+    dot.setAttribute("aria-hidden", "true");
+    tag.append(dot, document.createTextNode(`${name.charAt(0).toUpperCase()}${name.slice(1)} navneskilt`));
+    return tag;
+  };
+
+  const vaktCard = (vakt, leaving) => {
     const item = el("li", "me-vakt");
     item.append(el("h4", null, vakt.shift_title));
     item.append(el("p", "me-when", `${dayText(vakt.date)} · ${clock(vakt.start_time)}–${clock(vakt.end_time)}`));
 
-    if (vakt.signups.length && !past) {
+    if (vakt.signups.length) {
       const waiting = vakt.signups[0].approval === "waiting";
       item.append(el("p", waiting ? "me-badge me-badge-waiting" : "me-badge", waiting ? "Venter på godkjenning" : "Godkjent"));
     }
 
     const placed = vakt.given || vakt.planned;
     if (placed) {
-      item.append(el("p", "me-placed", `${past ? "Du var" : "Du er satt"} på ${placed.skill_name}`));
-      if (!past && placed.instructions) {
+      item.append(el("p", "me-placed", `Du er satt på ${placed.skill_name}`));
+      const tag = colourTag(placed.color);
+      if (tag) item.append(tag);
+      if (placed.instructions) {
         const details = el("details", "me-instructions");
         details.append(el("summary", null, "Slik gjør du oppgaven"), el("p", null, placed.instructions));
         item.append(details);
@@ -232,37 +376,97 @@
       const wishes = vakt.signups.map((s) => (s.choice ? `${s.choice}. ${s.skill_name}` : s.skill_name));
       item.append(el("p", "me-meta", `Du har valgt: ${wishes.join(" · ")}`));
     }
+    if (vakt.meal_start) {
+      const span = `${clock(vakt.meal_start)}${vakt.meal_end ? `–${clock(vakt.meal_end)}` : ""}`;
+      item.append(el("p", "me-meta", `Matpause ${span}${vakt.meal_note ? ` · ${vakt.meal_note}` : ""}`));
+    }
 
-    if (!past) {
-      if (vakt.meal_start) {
-        const span = `${clock(vakt.meal_start)}${vakt.meal_end ? `–${clock(vakt.meal_end)}` : ""}`;
-        item.append(el("p", "me-meta", `Matpause ${span}${vakt.meal_note ? ` · ${vakt.meal_note}` : ""}`));
-      }
-      if (vakt.signups.length) {
-        item.append(leaving.binding ? requestControls(vakt, leaving.requests[vakt.id]) : withdrawControls(vakt));
-      }
+    // Feedback is on what they were told when the plan was published.
+    if (vakt.planned) item.append(feedbackControls(vakt));
+    if (vakt.signups.length) {
+      const oppgaver = oppgaveControls(vakt);
+      if (oppgaver) item.append(oppgaver);
+      item.append(leaving.binding ? requestControls(vakt, leaving.requests[vakt.id]) : withdrawControls(vakt));
     }
     return item;
   };
 
   const loadVakter = async () => {
-    const schedule = await getJson(`/api/events/${eventId}/my-schedule/`);
-    const vakter = byVakt(schedule);
+    // The public event too: what can be chosen on each vakt, and which oppgaver are full now.
+    const current = await fetch(`${window.API_BASE_URL}/api/public/event/`);
+    if (current.ok) event = await current.json();
+    const schedule = await getJson(`/api/events/${event.id}/my-schedule/`);
     const now = today();
-    const coming = vakter.filter((v) => v.date >= now);
-    const past = vakter.filter((v) => v.date < now);
+    const coming = byVakt(schedule).filter((v) => v.date >= now);
 
     const leaving = { binding: schedule.cancel_needs_approval === true, requests: schedule.cancel_requests || {} };
-    byId("me-vakter").replaceChildren(...coming.map((v) => vaktCard(v, false, leaving)));
-    byId("me-past-vakter").replaceChildren(...past.map((v) => vaktCard(v, true, leaving)));
-    byId("me-past").hidden = past.length === 0;
+    const cards = coming.map((v) => vaktCard(v, leaving));
+    byId("me-next").replaceChildren(...cards.slice(0, 1));
+    byId("me-vakter").replaceChildren(...cards.slice(1));
+    byId("me-later").hidden = cards.length < 2;
     const none = byId("me-no-vakter");
-    none.textContent = past.length ? "Du har ingen kommende vakter." : "Du er ikke meldt på noen vakter ennå.";
+    none.textContent = "Du har ingen kommende vakter.";
     none.hidden = coming.length > 0;
 
     const info = (schedule.volunteer_info || "").trim();
     byId("me-info").hidden = !info;
     byId("me-info-text").textContent = info;
+  };
+
+  // ---- Julene dine ----
+
+  const achievementItem = (a) => {
+    const item = el("li", a.earned_on ? "me-achievement me-achievement-earned" : "me-achievement");
+    item.append(el("strong", null, a.title), el("span", null, a.description));
+    let state = a.goal > 1 ? `${a.progress} av ${a.goal}` : "Ikke ennå";
+    if (a.earned_on) state = `Oppnådd ${a.earned_on.slice(0, 4)}`;
+    item.append(el("span", "me-achievement-state", state));
+    return item;
+  };
+
+  const loadHistory = async () => {
+    const data = await getJson("/api/users/me/history/");
+    const { vakter, juler } = data.totals;
+    byId("me-history-totals").textContent = vakter
+      ? `${vakter} ${vakter === 1 ? "vakt" : "vakter"} over ${juler} ${juler === 1 ? "jul" : "juler"}.`
+      : "Her samles vaktene du har møtt på. Den første kommer etter at du har sjekket inn.";
+
+    // What is earned first, then what is closest.
+    const sorted = [...data.achievements].sort(
+      (a, b) => Boolean(b.earned_on) - Boolean(a.earned_on) || b.progress / b.goal - a.progress / a.goal
+    );
+    byId("me-achievements").replaceChildren(...sorted.map(achievementItem));
+
+    byId("me-years").replaceChildren(
+      ...data.years.map(({ year, vakter: list }) => {
+        const details = el("details", "me-past");
+        details.append(el("summary", null, `${year}: ${list.length} ${list.length === 1 ? "vakt" : "vakter"}`));
+        const rows = el("ul", "me-year");
+        list.forEach((v) =>
+          rows.append(el("li", null, `${dayText(v.date)} · ${v.shift_title}${v.oppgave ? ` · ${v.oppgave}` : ""}`))
+        );
+        details.append(rows);
+        return details;
+      })
+    );
+    byId("me-history").hidden = false;
+  };
+
+  // ---- The app ----
+
+  // Only once there is somewhere to download it from.
+  const showApp = () => {
+    const links = [["Last ned til iPhone", event?.app_ios_url], ["Last ned til Android", event?.app_android_url]]
+      .filter(([, url]) => url?.startsWith("https://"))
+      .map(([label, url]) => {
+        const link = el("a", "btn btn-primary", label);
+        link.href = url;
+        link.rel = "noopener";
+        return link;
+      });
+    byId("me-app-links").replaceChildren(...links);
+    byId("me-app-push").hidden = !event?.app_push;
+    byId("me-app").hidden = links.length === 0;
   };
 
   // ---- Profilen min ----
@@ -283,13 +487,10 @@
     });
     byId("me-own-email").value = me.email || "";
     byId("me-title").textContent = me.first_name ? `Hei, ${me.first_name}` : "Min side";
-    const years = byId("me-years");
-    years.hidden = !me.participation_years?.length;
-    years.textContent = years.hidden ? "" : `Du har tidligere vært med i: ${me.participation_years.join(", ")}.`;
   };
 
-  byId("me-profile-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
+  byId("me-profile-form").addEventListener("submit", async (submitted) => {
+    submitted.preventDefault();
     const status = byId("me-save-status");
     const button = byId("me-save");
     const body = Object.fromEntries(Object.entries(FIELDS).map(([field, id]) => [field, byId(id).value.trim()]));
@@ -349,11 +550,11 @@
     }
   };
 
-  byId("me-send-link").addEventListener("click", (event) =>
-    sendPasswordLink(byId("me-email").value.trim(), byId("me-link-status"), event.currentTarget)
+  byId("me-send-link").addEventListener("click", (clicked) =>
+    sendPasswordLink(byId("me-email").value.trim(), byId("me-link-status"), clicked.currentTarget)
   );
-  byId("me-change-password").addEventListener("click", (event) =>
-    sendPasswordLink(me.email, byId("me-password-status"), event.currentTarget)
+  byId("me-change-password").addEventListener("click", (clicked) =>
+    sendPasswordLink(me.email, byId("me-password-status"), clicked.currentTarget)
   );
 
   const open = async () => {
@@ -367,10 +568,13 @@
       // The arrangement the website is signing up to. With none, there is only the profile to show.
       const current = await fetch(`${window.API_BASE_URL}/api/public/event/`);
       if (!current.ok && current.status !== 404) throw new Error(`event status ${current.status}`);
-      eventId = current.ok ? (await current.json()).id : null;
-      if (eventId) await loadVakter();
+      event = current.ok ? await current.json() : null;
+      if (event) await loadVakter();
       else byId("me-no-vakter").hidden = false;
-      byId("me-more").hidden = !eventId;
+      byId("me-more").hidden = !event;
+      showApp();
+      // The history is a nicety: the page works without it.
+      await loadHistory().catch((err) => console.error("Error loading history", err));
 
       loadingEl.hidden = true;
       contentEl.hidden = false;
@@ -385,8 +589,8 @@
     }
   };
 
-  byId("me-login-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
+  byId("me-login-form").addEventListener("submit", async (submitted) => {
+    submitted.preventDefault();
     const status = byId("me-login-status");
     const button = byId("me-login-submit");
     button.disabled = true;

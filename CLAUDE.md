@@ -84,7 +84,8 @@ js/signup.js         pamelding.html only: the three-step signup (vakter,
 js/session.js        min-side.html and pamelding.html: the volunteer's login
                      (sessionStorage), token renewal, authorised fetch
 js/min-side.js       min-side.html only: own vakter (status, placement,
-                     withdraw), practical information, profile
+                     change oppgaver, feedback, withdraw), the app card,
+                     practical information, «Julene dine», profile
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
 js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows
@@ -175,6 +176,17 @@ change usually needs to be applied to all three HTML files by hand.
   shared by `min-side.html` and `pamelding.html`, so it ends when the tab is
   closed. Never `localStorage`. `min-plan.html` keeps its link token in
   memory only.
+- **«Min side» follows the app's layout**: «Neste vakt» on top, then
+  «Senere». Oppgaver on a vakt are changed with
+  `PUT /api/shifts/{id}/my-oppgaver/` (`slots`, first choice first, and
+  `flexible`); the approval status stays. Check-in times are not shown.
+- **«Julene dine» and its achievements** come from
+  `/api/users/me/history/`: only vakter one has checked in for, one's own,
+  no ranking. The achievements are defined on the backend and can be
+  switched off (dashboard → Arrangement → Appen).
+- **The nudges to install the app** show only when store links are entered
+  there (`app_ios_url` / `app_android_url`, https only), and notifications
+  are only mentioned when the public event's `app_push` is true.
 - All user-facing strings are Norwegian (Bokmål), matching the rest of the
   copy's tone: warm, direct, non-corporate.
 

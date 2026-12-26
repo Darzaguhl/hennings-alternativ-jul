@@ -57,16 +57,30 @@
     </div>
 
     <div id="me-content" hidden>
-      <section class="signup-card" aria-labelledby="me-vakter-heading">
-        <h3 id="me-vakter-heading">Mine vakter</h3>
-        <p class="signup-status" id="me-vakter-status" role="status" aria-live="polite"></p>
+      <p class="signup-status" id="me-vakter-status" role="status" aria-live="polite"></p>
+
+      <section class="signup-card me-next" aria-labelledby="me-next-heading">
+        <h3 id="me-next-heading">Neste vakt</h3>
         <p id="me-no-vakter" class="signup-empty" hidden>Du er ikke meldt på noen vakter ennå.</p>
+        <ul class="me-vakter" id="me-next"></ul>
+      </section>
+
+      <section class="signup-card" id="me-later" aria-labelledby="me-later-heading" hidden>
+        <h3 id="me-later-heading">Senere</h3>
         <ul class="me-vakter" id="me-vakter"></ul>
-        <a class="btn btn-primary" id="me-more" href="pamelding.html">Meld deg på flere vakter</a>
-        <details class="me-past" id="me-past" hidden>
-          <summary>Tidligere vakter</summary>
-          <ul class="me-vakter" id="me-past-vakter"></ul>
-        </details>
+      </section>
+
+      <a class="btn btn-primary me-more" id="me-more" href="pamelding.html">Meld deg på flere vakter</a>
+
+      <section class="signup-card me-app" id="me-app" aria-labelledby="me-app-heading" hidden>
+        <h3 id="me-app-heading">Sjekk inn med appen</h3>
+        <ul id="me-app-reasons">
+          <li>Sjekk deg selv inn i døra med koden på skjermen.</li>
+          <li>Se hvem som leder oppgaven din, med bilde, så du finner dem.</li>
+          <li>Ha frivilligkortet med dagens oppgave og navneskiltfargen for hånden.</li>
+          <li id="me-app-push" hidden>Få beskjed på telefonen når vakten eller oppgaven din endres.</li>
+        </ul>
+        <p class="me-app-links" id="me-app-links"></p>
       </section>
 
       <section class="signup-card" id="me-info" aria-labelledby="me-info-heading" hidden>
@@ -74,9 +88,15 @@
         <p class="me-info-text" id="me-info-text"></p>
       </section>
 
+      <section class="signup-card" id="me-history" aria-labelledby="me-history-heading" hidden>
+        <h3 id="me-history-heading">Julene dine</h3>
+        <p class="me-meta" id="me-history-totals"></p>
+        <ul class="me-achievements" id="me-achievements"></ul>
+        <div id="me-years"></div>
+      </section>
+
       <section class="signup-card" aria-labelledby="me-profile-heading">
         <h3 id="me-profile-heading">Profilen min</h3>
-        <p class="signup-intro" id="me-years" hidden></p>
         <form id="me-profile-form">
           <div class="signup-fields">
             <div class="signup-fields signup-fields-pair">

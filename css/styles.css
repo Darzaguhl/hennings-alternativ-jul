@@ -606,6 +606,25 @@ section[id] {
 .me-request { font-weight: 600; color: var(--ink-900); margin-top: 6px; }
 .me-withdraw { display: grid; justify-items: start; width: 100%; }
 .me-request-form { display: grid; gap: 6px; width: 100%; margin-top: 6px; }
+.me-next { border: 2px solid var(--gold-500); }
+#me-vakter-status { scroll-margin-top: 110px; margin-top: 12px; }
+#me-vakter-status:empty { margin-top: 0; }
+.me-next .me-vakter, #me-later .me-vakter { margin-bottom: 0; }
+.me-more { margin-top: 20px; }
+.me-colour { display: flex; align-items: center; gap: 8px; }
+.me-colour-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink-600); }
+.me-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--cream-200); border-radius: var(--radius-md); cursor: pointer; }
+.me-option input { width: 20px; height: 20px; flex: none; accent-color: var(--green-700); }
+.me-option-body { display: grid; flex: 1; }
+.me-option-number { font-weight: 700; color: var(--green-900); }
+.me-app ul { padding-left: 20px; list-style: disc; }
+.me-app-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.me-achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 12px 0; }
+.me-achievement { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1.5px dashed var(--cream-200); border-radius: var(--radius-md); font-size: 0.84rem; color: var(--ink-600); }
+.me-achievement strong { font-size: 0.95rem; color: var(--ink-900); }
+.me-achievement-earned { border: 2px solid var(--gold-500); background: var(--cream-100); }
+.me-achievement-state { font-weight: 700; color: var(--green-700); }
+.me-year { padding-left: 18px; font-size: 0.88rem; color: var(--ink-700); }
 .signup-whoami { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 14px; }
 .signup-whoami .btn-text { padding: 4px 0; text-decoration: underline; }
 @media (max-width: 560px) {
