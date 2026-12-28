@@ -83,6 +83,22 @@
         <p class="me-app-links" id="me-app-links"></p>
       </section>
 
+      <section class="signup-card" aria-labelledby="me-film-heading">
+        <h3 id="me-film-heading">Se dette før din første vakt</h3>
+        <video class="me-film" controls playsinline preload="none" poster="images/video-poster.jpg" width="1280" height="720">
+          <source src="video/frivillig.mp4" type="video/mp4">
+          <a href="video/frivillig.mp4">Last ned filmen</a>
+        </video>
+      </section>
+
+      <section class="signup-card" id="me-map" aria-labelledby="me-map-heading" hidden>
+        <h3 id="me-map-heading">Kart over huset</h3>
+        <p class="me-meta">Se hvor ting er. Snu med én finger, og knip for å zoome.</p>
+        <button type="button" class="btn btn-secondary" id="me-map-open">Vis kartet</button>
+        <p class="signup-status" id="me-map-status" role="status" aria-live="polite"></p>
+        <div id="me-map-frame"></div>
+      </section>
+
       <section class="signup-card" id="me-info" aria-labelledby="me-info-heading" hidden>
         <h3 id="me-info-heading">Praktisk informasjon</h3>
         <p class="me-info-text" id="me-info-text"></p>

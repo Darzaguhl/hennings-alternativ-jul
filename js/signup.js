@@ -868,6 +868,17 @@ const receiptList = (heading, entries) => {
   return [textEl("h4", "signup-subheading", heading), list];
 };
 
+// Something to watch while waiting for the answer. Nothing is downloaded before it is started.
+const filmForNewcomers = () => {
+  const film = textEl("video", "signup-receipt-film", "");
+  film.controls = true;
+  film.playsInline = true;
+  film.preload = "none";
+  film.poster = "images/video-poster.jpg";
+  film.src = "video/frivillig.mp4";
+  return [textEl("h4", "signup-subheading", "Se hva du kan forvente som frivillig"), film];
+};
+
 const showReceipt = ({ vakter, x1, returning }) => {
   const sent = [];
   const failed = [];
@@ -907,6 +918,7 @@ const showReceipt = ({ vakter, x1, returning }) => {
     ...receiptList("Ikke registrert", failed),
     ...receiptList("Sendt inn", sent),
     textEl("p", "signup-receipt-next", next.trim()),
+    ...(sent.length ? filmForNewcomers() : []),
     again
   );
 

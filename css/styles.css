@@ -733,6 +733,16 @@ section[id] {
 .plan-note { color: var(--ink-600); font-size: 0.92rem; }
 .plan-note a { color: var(--green-700); text-decoration: underline; }
 
+/* ---- The film for volunteers ---- */
+.film { max-width: 860px; margin-top: 56px; }
+.film h3 { font-family: var(--font-display); font-size: 1.5rem; color: var(--green-900); margin-bottom: 16px; text-align: center; }
+.film video, .me-film, .signup-receipt-film {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  border-radius: 14px; background: var(--green-900);
+}
+.signup-receipt-film { margin-bottom: 20px; }
+.me-map-view { display: block; width: 100%; height: 70vh; min-height: 420px; margin-top: 12px; border: 0; border-radius: 14px; }
+
 /* ========== Sponsors ========== */
 .sponsors { padding: 100px 0; background: var(--cream-100); }
 .sponsors h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin: 14px auto 16px; }

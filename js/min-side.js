@@ -411,7 +411,31 @@
     const info = (schedule.volunteer_info || "").trim();
     byId("me-info").hidden = !info;
     byId("me-info-text").textContent = info;
+    byId("me-map").hidden = schedule.map !== true;
   };
+
+  // ---- The map of the house ----
+  // The page comes from the server, only for those who may see it, and runs in a sandboxed frame where it cannot
+  // reach this page or the login. Here it is only looked at.
+  byId("me-map-open").addEventListener("click", async () => {
+    const button = byId("me-map-open");
+    const status = byId("me-map-status");
+    button.disabled = true;
+    status.textContent = "Henter kartet …";
+    try {
+      const map = await getJson(`/api/events/${event.id}/map/?les=1`);
+      const frame = el("iframe", "me-map-view");
+      frame.title = "Kart over huset";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.srcdoc = map.html;
+      byId("me-map-frame").replaceChildren(frame);
+      button.hidden = true;
+      status.textContent = "";
+    } catch {
+      status.textContent = "Kunne ikke hente kartet. Prøv igjen.";
+      button.disabled = false;
+    }
+  });
 
   // ---- Julene dine ----
 

@@ -92,7 +92,10 @@ js/min-plan.js       min-plan.html only: reads the token from the #fragment, sho
                      the person's published placements (with the oppgave's
                      instruction text and their arbeidspakker), sends feedback
                      (`Authorization: PlanLink <token>`, in-memory only)
-images/               Logo, favicons, apple-touch-icon
+images/               Logo, favicons, apple-touch-icon, the film's poster
+video/frivillig.mp4  The film for volunteers (720p copy), shown on the front page,
+                     the signup receipt and «Min side». The app plays this same
+                     file (the API gives its address as `video_url`)
 ```
 
 Each HTML page is self-contained: it loads `css/styles.css` plus only the
@@ -187,6 +190,10 @@ change usually needs to be applied to all three HTML files by hand.
 - **The nudges to install the app** show only when store links are entered
   there (`app_ios_url` / `app_android_url`, https only), and notifications
   are only mentioned when the public event's `app_push` is true.
+- **The map of the house is not in this repo**, which is public. It is kept in
+  the backend's database and fetched from `/api/events/{id}/map/` by those who
+  may see it (`my-schedule` says so with `map`). Show it in an iframe with
+  `sandbox="allow-scripts"` and `srcdoc`, never with `allow-same-origin`.
 - All user-facing strings are Norwegian (Bokmål), matching the rest of the
   copy's tone: warm, direct, non-corporate.
 
