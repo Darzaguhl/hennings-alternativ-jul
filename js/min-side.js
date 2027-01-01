@@ -73,6 +73,9 @@
     logoutBtn.hidden = true;
     loginEl.hidden = false;
     byId("me-title").textContent = "Min side";
+    byId("me-avatar").replaceChildren();
+    byId("me-avatar").hidden = true;
+    byId("me-photo-preview").replaceChildren();
     byId("me-login-status").textContent = message;
   };
 
@@ -493,6 +496,71 @@
     byId("me-app").hidden = links.length === 0;
   };
 
+  // ---- Profilbildet ----
+
+  // Their picture, or their initials (two characters at most) when there is none.
+  const initials = (person) => {
+    const name = `${person.first_name?.trim()?.[0] || ""}${person.last_name?.trim()?.[0] || ""}`;
+    return (name || person.email?.[0] || "?").toUpperCase();
+  };
+
+  const drawAvatar = (box) => {
+    if (me.photo) {
+      const picture = el("img");
+      picture.src = me.photo;
+      picture.alt = "";
+      box.replaceChildren(picture);
+    } else {
+      box.replaceChildren(document.createTextNode(initials(me)));
+    }
+  };
+
+  const showPhoto = () => {
+    drawAvatar(byId("me-avatar"));
+    drawAvatar(byId("me-photo-preview"));
+    byId("me-avatar").hidden = false;
+    byId("me-photo-pick").textContent = me.photo ? "Bytt bilde" : "Last opp bilde";
+    byId("me-photo-remove").hidden = !me.photo;
+  };
+
+  const changePhoto = async (options, busy, done) => {
+    const status = byId("me-photo-status");
+    const file = byId("me-photo-file");
+    const remove = byId("me-photo-remove");
+    file.disabled = remove.disabled = true;
+    status.textContent = busy;
+    try {
+      const response = await ask(`/api/users/${me.id}/photo/`, options);
+      const reply = response.status === 204 ? null : await response.json().catch(() => null);
+      if (!response.ok) {
+        status.textContent = reply?.detail || "Det gikk ikke. Prøv igjen.";
+        return;
+      }
+      me.photo = reply?.photo ?? null;
+      showPhoto();
+      status.textContent = done;
+    } catch (err) {
+      if (err.message === "logged out") return;
+      console.error("Error changing the profile picture", err);
+      status.textContent = "Fikk ikke kontakt. Prøv igjen.";
+    } finally {
+      file.disabled = remove.disabled = false;
+    }
+  };
+
+  byId("me-photo-file").addEventListener("change", (changed) => {
+    const picked = changed.target.files?.[0];
+    changed.target.value = "";
+    if (!picked) return;
+    const body = new FormData();
+    body.append("photo", picked);
+    changePhoto({ method: "POST", body }, "Laster opp …", "Bildet er lagret.");
+  });
+
+  byId("me-photo-remove").addEventListener("click", () =>
+    changePhoto({ method: "DELETE" }, "Fjerner …", "Bildet er fjernet.")
+  );
+
   // ---- Profilen min ----
 
   const FIELDS = {
@@ -511,6 +579,7 @@
     });
     byId("me-own-email").value = me.email || "";
     byId("me-title").textContent = me.first_name ? `Hei, ${me.first_name}` : "Min side";
+    showPhoto();
   };
 
   byId("me-profile-form").addEventListener("submit", async (submitted) => {

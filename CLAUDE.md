@@ -85,7 +85,8 @@ js/session.js        min-side.html and pamelding.html: the volunteer's login
                      (sessionStorage), token renewal, authorised fetch
 js/min-side.js       min-side.html only: own vakter (status, placement,
                      change oppgaver, feedback, withdraw), the app card,
-                     practical information, «Julene dine», profile
+                     practical information, «Julene dine», profile with the
+                     profile picture (initials when there is none)
 js/set-password.js   set-password.html only: loads/validates the emailed
                      token, submits the new password
 js/min-plan.js       min-plan.html only: reads the token from the #fragment, shows

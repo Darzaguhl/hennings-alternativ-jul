@@ -31,7 +31,10 @@
 
 <main id="main">
   <div class="container me-page">
-    <h2 id="me-title">Min side</h2>
+    <div class="me-heading">
+      <span class="me-avatar" id="me-avatar" aria-hidden="true" hidden></span>
+      <h2 id="me-title">Min side</h2>
+    </div>
     <p id="me-loading" class="signup-loading" hidden>Henter siden din …</p>
     <p id="me-error" class="signup-error" role="alert" hidden></p>
 
@@ -113,6 +116,16 @@
 
       <section class="signup-card" aria-labelledby="me-profile-heading">
         <h3 id="me-profile-heading">Profilen min</h3>
+        <div class="me-photo">
+          <span class="me-avatar me-avatar-large" id="me-photo-preview" aria-hidden="true"></span>
+          <div class="me-photo-actions">
+            <label class="btn btn-secondary" for="me-photo-file" id="me-photo-pick">Last opp bilde</label>
+            <input class="me-photo-file" type="file" id="me-photo-file" accept="image/jpeg,image/png,image/webp">
+            <button type="button" class="btn btn-text" id="me-photo-remove" hidden>Fjern bildet</button>
+          </div>
+        </div>
+        <p class="signup-hint me-photo-hint">Bildet ser koordinatorer, admin og eiere, og de som leder oppgaven din. Er du oppgaveleder, ser også de på oppgaven din det.</p>
+        <p class="signup-status" id="me-photo-status" role="status" aria-live="polite"></p>
         <form id="me-profile-form">
           <div class="signup-fields">
             <div class="signup-fields signup-fields-pair">
