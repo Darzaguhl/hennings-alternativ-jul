@@ -76,6 +76,8 @@
     byId("me-avatar").replaceChildren();
     byId("me-avatar").hidden = true;
     byId("me-photo-preview").replaceChildren();
+    byId("me-messages-list").replaceChildren();
+    byId("me-messages").hidden = true;
     byId("me-login-status").textContent = message;
   };
 
@@ -479,6 +481,52 @@
     byId("me-history").hidden = false;
   };
 
+  // ---- Beskjeder ----
+
+  const sentText = (iso) => {
+    const sent = new Date(iso);
+    const pad = (n) => String(n).padStart(2, "0");
+    const day = dayText(`${sent.getFullYear()}-${pad(sent.getMonth() + 1)}-${pad(sent.getDate())}`);
+    return `${day} kl. ${pad(sent.getHours())}:${pad(sent.getMinutes())}`;
+  };
+
+  const messageItem = (message) => {
+    const item = el("li", message.unread ? "me-message me-message-new" : "me-message");
+    const heading = el("h4", null, message.title);
+    if (message.unread) heading.append(" ", el("span", "me-badge", "Ny"));
+    item.append(heading, el("p", "me-meta", sentText(message.created_at)), el("p", "me-message-body", message.body));
+    return item;
+  };
+
+  // The newest few, and every new one; the rest behind «Vis alle». Above «Neste vakt» while something is new.
+  const loadMessages = async () => {
+    const { unread, messages } = await getJson("/api/users/me/messages/");
+    const section = byId("me-messages");
+    const list = byId("me-messages-list");
+    const all = byId("me-messages-all");
+    const items = messages.map(messageItem);
+    const shown = Math.max(3, Math.min(unread, items.length));
+    list.replaceChildren(...items.slice(0, shown));
+    all.hidden = items.length <= shown;
+    all.textContent = `Vis alle (${items.length})`;
+    all.onclick = () => {
+      list.replaceChildren(...items);
+      all.hidden = true;
+    };
+    byId("me-messages-none").hidden = items.length > 0;
+    section.classList.toggle("me-next", unread > 0);
+    contentEl.insertBefore(section, unread > 0 ? contentEl.querySelector(".me-next:not(#me-messages)") : byId("me-app"));
+    section.hidden = false;
+    // Shown is read. What arrives meanwhile stays new.
+    if (unread > 0) {
+      await ask("/api/users/me/messages/read/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ up_to: messages[0].id }),
+      });
+    }
+  };
+
   // ---- The app ----
 
   // Only once there is somewhere to download it from.
@@ -666,6 +714,8 @@
       else byId("me-no-vakter").hidden = false;
       byId("me-more").hidden = !event;
       showApp();
+      // The page works without the beskjeder too.
+      await loadMessages().catch((err) => console.error("Error loading messages", err));
       // The history is a nicety: the page works without it.
       await loadHistory().catch((err) => console.error("Error loading history", err));
 

@@ -184,6 +184,9 @@ change usually needs to be applied to all three HTML files by hand.
   «Senere». Oppgaver on a vakt are changed with
   `PUT /api/shifts/{id}/my-oppgaver/` (`slots`, first choice first, and
   `flexible`); the approval status stays. Check-in times are not shown.
+- **«Beskjeder»** (`/api/users/me/messages/`) is everything sent to the volunteer,
+  newest first; showing it marks it read (`…/read/` with `up_to`). The section
+  stands above «Neste vakt» while something is new.
 - **«Julene dine» and its achievements** come from
   `/api/users/me/history/`: only vakter one has checked in for, one's own,
   no ranking. The achievements are defined on the backend and can be
