@@ -448,7 +448,6 @@
     const item = el("li", a.earned_on ? "me-achievement me-achievement-earned" : "me-achievement");
     if (a.rare) item.classList.add("me-achievement-rare");
     item.append(el("strong", null, a.title));
-    if (a.rare) item.append(el("span", "me-achievement-rank", "Den vanskeligste"));
     item.append(el("span", null, a.description));
     let state = a.goal > 1 ? `${a.progress} av ${a.goal}` : "Ikke ennå";
     if (a.earned_on) state = `Oppnådd ${a.earned_on.slice(0, 4)}`;
@@ -490,10 +489,10 @@
     const data = await getJson("/api/users/me/history/");
     showTotals(data.totals);
 
-    // The hard one on top, then what is earned, then what is closest.
+    // What is earned first, then what is closest, and the hard one last.
     const sorted = [...data.achievements].sort(
       (a, b) =>
-        Boolean(b.rare) - Boolean(a.rare) ||
+        Boolean(a.rare) - Boolean(b.rare) ||
         Boolean(b.earned_on) - Boolean(a.earned_on) ||
         b.progress / b.goal - a.progress / a.goal
     );

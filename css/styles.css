@@ -647,7 +647,6 @@ section[id] {
 .me-achievement-earned { border: 2px solid var(--gold-500); background: var(--cream-100); }
 .me-achievement-state { font-weight: 700; color: var(--green-700); }
 .me-achievement-rare { grid-column: 1 / -1; border: 2px solid var(--gold-600); background: var(--cream-100); }
-.me-achievement-rank { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-600); }
 .me-year { padding-left: 18px; font-size: 0.88rem; color: var(--ink-700); }
 .signup-whoami { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 14px; }
 .signup-whoami .btn-text { padding: 4px 0; text-decoration: underline; }
