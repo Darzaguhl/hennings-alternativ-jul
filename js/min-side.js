@@ -329,12 +329,17 @@
     return wrap;
   };
 
-  const feedbackControls = (vakt) =>
-    messageForm({
+  // A tilbakemelding changes no signup, so where there is a button for that, the form says which.
+  const feedbackControls = (vakt, leaving) => {
+    const button = leaving.binding ? "Jeg kan ikke komme" : "Meld meg av vakten";
+    const canLeave = vakt.signups.length && !(leaving.binding && leaving.requests[vakt.id]);
+    return messageForm({
       id: `me-feedback-${vakt.id}`,
       open: "Gi tilbakemelding på plasseringen",
       question: "Hva vil du si til oss?",
-      hint: "De som planlegger vakten leser det.",
+      hint: canLeave
+        ? `De som planlegger vakten leser det. Kan du ikke komme? Bruk «${button}» – en tilbakemelding melder deg ikke av.`
+        : "De som planlegger vakten leser det.",
       submit: "Send",
       send: (message) =>
         change(
@@ -343,6 +348,20 @@
           "Takk, tilbakemeldingen er sendt."
         ),
     });
+  };
+
+  // What one has written about the placement, and what has happened to it.
+  const writtenList = (items) => {
+    const list = el("ul", "me-written");
+    items.forEach((f) => {
+      const row = el("li");
+      row.append(el("p", "me-meta", `Du skrev: ${f.message}`));
+      if (f.reply) row.append(el("p", "me-written-reply", `Svar: ${f.reply.text}`));
+      else row.append(el("p", "me-written-state", f.read ? "✓ Lest" : "Sendt"));
+      list.append(row);
+    });
+    return list;
+  };
 
   const colourTag = (name) => {
     if (!TAG_COLOURS[name]) return null;
@@ -354,7 +373,7 @@
     return tag;
   };
 
-  const vaktCard = (vakt, leaving) => {
+  const vaktCard = (vakt, leaving, written) => {
     const item = el("li", "me-vakt");
     item.append(el("h4", null, vakt.shift_title));
     item.append(el("p", "me-when", `${dayText(vakt.date)} · ${clock(vakt.start_time)}–${clock(vakt.end_time)}`));
@@ -387,7 +406,8 @@
     }
 
     // Feedback is on what they were told when the plan was published.
-    if (vakt.planned) item.append(feedbackControls(vakt));
+    if (written.length) item.append(writtenList(written));
+    if (vakt.planned) item.append(feedbackControls(vakt, leaving));
     if (vakt.signups.length) {
       const oppgaver = oppgaveControls(vakt);
       if (oppgaver) item.append(oppgaver);
@@ -405,7 +425,8 @@
     const coming = byVakt(schedule).filter((v) => v.date >= now);
 
     const leaving = { binding: schedule.cancel_needs_approval === true, requests: schedule.cancel_requests || {} };
-    const cards = coming.map((v) => vaktCard(v, leaving));
+    const written = schedule.feedback || [];
+    const cards = coming.map((v) => vaktCard(v, leaving, written.filter((f) => f.shift === v.id)));
     byId("me-next").replaceChildren(...cards.slice(0, 1));
     byId("me-vakter").replaceChildren(...cards.slice(1));
     byId("me-later").hidden = cards.length < 2;

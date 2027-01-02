@@ -45,15 +45,26 @@ const problemText = async (response, fallback) => {
   return (body && typeof body.detail === "string" && body.detail) || fallback;
 };
 
-const feedbackBox = (placement) => {
+// One thing they have written about a placement, and what has happened to it.
+const writtenItem = (f) => {
+  const row = el("li");
+  row.append(el("p", "plan-meta", `Du skrev: ${f.message}`));
+  if (f.reply) row.append(el("p", "me-written-reply", `Svar: ${f.reply.text}`));
+  else row.append(el("p", "me-written-state", f.read ? "✓ Lest" : "Sendt"));
+  return row;
+};
+
+const feedbackBox = (placement, written) => {
   const box = el("div", "plan-feedback");
+  const list = el("ul", "me-written");
+  list.append(...written.map(writtenItem));
   const open = el("button", "btn btn-text", "Gi tilbakemelding");
   open.type = "button";
   open.setAttribute("aria-expanded", "false");
 
   const form = el("form", "plan-feedback-form");
   form.hidden = true;
-  const label = el("label", "signup-label", "Kan du ikke komme, vil du ha en annen oppgave, eller er det noe planleggerne bør vite?");
+  const label = el("label", "signup-label", "Vil du ha en annen oppgave, eller er det noe planleggerne bør vite?");
   const textarea = el("textarea", "signup-input signup-textarea");
   textarea.maxLength = MAX_MESSAGE;
   textarea.required = true;
@@ -61,7 +72,11 @@ const feedbackBox = (placement) => {
   const fieldId = `feedback-${placement.shift}`;
   textarea.id = fieldId;
   label.htmlFor = fieldId;
-  const hint = el("span", "signup-hint", "Ikke skriv mer om helse enn du må. Planleggerne leser alt, men du får ikke automatisk svar.");
+  const hint = el(
+    "span",
+    "signup-hint",
+    "Kan du ikke komme? Meld deg av på «Min side» eller i appen, eller send e-post til post@alternativjul.no – en tilbakemelding melder deg ikke av. Ikke skriv mer om helse enn du må."
+  );
   const send = el("button", "btn btn-primary", "Send");
   send.type = "submit";
   const cancel = el("button", "btn btn-text", "Avbryt");
@@ -73,7 +88,7 @@ const feedbackBox = (placement) => {
   const buttons = el("div", "plan-feedback-buttons");
   buttons.append(send, cancel);
   form.append(label, textarea, hint, buttons);
-  box.append(open, form, status);
+  box.append(list, open, form, status);
 
   const setOpen = (value) => {
     form.hidden = !value;
@@ -103,6 +118,7 @@ const feedbackBox = (placement) => {
         body: JSON.stringify({ shift: placement.shift, message }),
       });
       if (!response.ok) throw new Error(await problemText(response, "Det gikk ikke. Prøv igjen."));
+      list.prepend(writtenItem({ message, read: false, reply: null }));
       textarea.value = "";
       setOpen(false);
       open.textContent = "Send en til";
@@ -162,7 +178,7 @@ const instructionsBox = (text) => {
   return box;
 };
 
-const placementCard = (placement) => {
+const placementCard = (placement, written) => {
   const card = el("article", "plan-item");
   card.append(
     el("p", "plan-when", `${dayText(placement.date)} · ${clock(placement.start_time)}–${clock(placement.end_time)}`),
@@ -175,7 +191,7 @@ const placementCard = (placement) => {
   }
   if (placement.instructions) card.append(instructionsBox(placement.instructions));
   if (placement.work && placement.work.length > 0) card.append(workSection(placement));
-  card.append(feedbackBox(placement));
+  card.append(feedbackBox(placement, written));
   return card;
 };
 
@@ -358,7 +374,10 @@ const load = async () => {
       return;
     }
     introEl.textContent = `Slik er du satt opp på ${data.event.title}.`;
-    data.placements.forEach((placement) => listEl.append(placementCard(placement)));
+    const written = data.feedback || [];
+    data.placements.forEach((placement) =>
+      listEl.append(placementCard(placement, written.filter((f) => f.shift === placement.shift)))
+    );
     noteEl.hidden = false;
   } catch (err) {
     console.error("Error loading plan", err);

@@ -187,6 +187,9 @@ change usually needs to be applied to all three HTML files by hand.
 - **«Beskjeder»** (`/api/users/me/messages/`) is everything sent to the volunteer,
   newest first; showing it marks it read (`…/read/` with `up_to`). The section
   stands above «Neste vakt» while something is new.
+- **Tilbakemeldinger** on a placement show what one wrote, then «Lest» or the
+  answer (`feedback` on `my-schedule` and `/api/plan/`). Sending one changes no
+  signup, and the forms say how to take oneself off.
 - **«Julene dine»** comes from `/api/users/me/history/`: what one has done
   (vakter, days, hours by the vaktplan, how often each oppgave, arbeidspakke
   steps and driving stops ticked off) and the achievements. Only vakter one has

@@ -622,6 +622,12 @@ section[id] {
 .me-request { font-weight: 600; color: var(--ink-900); margin-top: 6px; }
 .me-withdraw { display: grid; justify-items: start; width: 100%; }
 .me-request-form { display: grid; gap: 6px; width: 100%; margin-top: 6px; }
+/* What one has written about a placement (Min side and Min plan) */
+.me-written { display: grid; gap: 8px; width: 100%; list-style: none; padding: 0; margin: 6px 0; overflow-wrap: anywhere; }
+.me-written:empty { display: none; }
+.me-written li { padding-left: 10px; border-left: 3px solid var(--cream-200); white-space: pre-line; }
+.me-written-state { font-size: 0.8rem; color: var(--green-700); }
+.me-written-reply { font-size: 0.9rem; font-weight: 600; color: var(--green-900); }
 .me-next { border: 2px solid var(--gold-500); }
 #me-vakter-status { scroll-margin-top: 110px; margin-top: 12px; }
 #me-vakter-status:empty { margin-top: 0; }
