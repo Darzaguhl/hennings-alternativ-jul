@@ -446,34 +446,72 @@
 
   const achievementItem = (a) => {
     const item = el("li", a.earned_on ? "me-achievement me-achievement-earned" : "me-achievement");
-    item.append(el("strong", null, a.title), el("span", null, a.description));
+    if (a.rare) item.classList.add("me-achievement-rare");
+    item.append(el("strong", null, a.title));
+    if (a.rare) item.append(el("span", "me-achievement-rank", "Den vanskeligste"));
+    item.append(el("span", null, a.description));
     let state = a.goal > 1 ? `${a.progress} av ${a.goal}` : "Ikke ennå";
     if (a.earned_on) state = `Oppnådd ${a.earned_on.slice(0, 4)}`;
     item.append(el("span", "me-achievement-state", state));
     return item;
   };
 
-  const loadHistory = async () => {
-    const data = await getJson("/api/users/me/history/");
-    const { vakter, juler } = data.totals;
-    byId("me-history-totals").textContent = vakter
-      ? `${vakter} ${vakter === 1 ? "vakt" : "vakter"} over ${juler} ${juler === 1 ? "jul" : "juler"}.`
+  const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+
+  // What one has done: the numbers, then how often each oppgave, then the rest.
+  const showTotals = (totals) => {
+    byId("me-history-totals").textContent = totals.vakter
+      ? "Dette har du gjort. Timene er regnet etter vaktplanen."
       : "Her samles vaktene du har møtt på. Den første kommer etter at du har sjekket inn.";
 
-    // What is earned first, then what is closest.
+    const numbers = totals.vakter
+      ? [
+          [totals.vakter, totals.vakter === 1 ? "vakt" : "vakter"],
+          [totals.days, totals.days === 1 ? "dag" : "dager"],
+          [totals.hours, totals.hours === 1 ? "time" : "timer"],
+          [totals.juler, totals.juler === 1 ? "jul" : "juler"],
+        ]
+      : [];
+    byId("me-history-numbers").replaceChildren(
+      ...numbers.map(([value, label]) => {
+        const item = el("li");
+        item.append(el("strong", null, String(value)), el("span", null, label));
+        return item;
+      })
+    );
+
+    const done = totals.oppgaver.map((o) => `${o.name}: ${many(o.count, "vakt", "vakter")}`);
+    if (totals.tasks_done) done.push(`${many(totals.tasks_done, "punkt", "punkter")} huket av i arbeidspakkene`);
+    if (totals.drive_stops) done.push(`${totals.drive_stops} stopp fullført på kjøreliste`);
+    byId("me-history-done").replaceChildren(...done.map((line) => el("li", null, line)));
+  };
+
+  const loadHistory = async () => {
+    const data = await getJson("/api/users/me/history/");
+    showTotals(data.totals);
+
+    // The hard one on top, then what is earned, then what is closest.
     const sorted = [...data.achievements].sort(
-      (a, b) => Boolean(b.earned_on) - Boolean(a.earned_on) || b.progress / b.goal - a.progress / a.goal
+      (a, b) =>
+        Boolean(b.rare) - Boolean(a.rare) ||
+        Boolean(b.earned_on) - Boolean(a.earned_on) ||
+        b.progress / b.goal - a.progress / a.goal
     );
     byId("me-achievements").replaceChildren(...sorted.map(achievementItem));
 
     byId("me-years").replaceChildren(
-      ...data.years.map(({ year, vakter: list }) => {
+      ...data.years.map(({ year, vakter: list, days, hours, oppgaver }) => {
         const details = el("details", "me-past");
-        details.append(el("summary", null, `${year}: ${list.length} ${list.length === 1 ? "vakt" : "vakter"}`));
+        const summary = [many(list.length, "vakt", "vakter"), many(days, "dag", "dager"), many(hours, "time", "timer")];
+        details.append(el("summary", null, `${year}: ${summary.join(" · ")}`));
+        if (oppgaver.length) {
+          details.append(el("p", "me-meta", oppgaver.map((o) => `${o.name} ${o.count}`).join(" · ")));
+        }
         const rows = el("ul", "me-year");
-        list.forEach((v) =>
-          rows.append(el("li", null, `${dayText(v.date)} · ${v.shift_title}${v.oppgave ? ` · ${v.oppgave}` : ""}`))
-        );
+        list.forEach((v) => {
+          const time = v.start_time && v.end_time ? `${v.start_time}–${v.end_time}` : null;
+          rows.append(el("li", null, [dayText(v.date), v.shift_title, time, v.oppgave].filter(Boolean).join(" · ")));
+        });
         details.append(rows);
         return details;
       })

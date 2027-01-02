@@ -635,11 +635,19 @@ section[id] {
 .me-option-number { font-weight: 700; color: var(--green-900); }
 .me-app ul { padding-left: 20px; list-style: disc; }
 .me-app-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.me-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; padding: 0; margin: 12px 0; text-align: center; }
+.me-numbers:empty { display: none; }
+.me-numbers strong { display: block; font-family: var(--font-display); font-size: 1.7rem; color: var(--green-900); }
+.me-numbers span { font-size: 0.84rem; color: var(--ink-600); }
+.me-done { list-style: none; padding: 0; margin: 0 0 12px; font-size: 0.92rem; color: var(--ink-700); }
+.me-done li { padding: 4px 0; border-top: 1px solid var(--cream-200); }
 .me-achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 12px 0; }
 .me-achievement { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1.5px dashed var(--cream-200); border-radius: var(--radius-md); font-size: 0.84rem; color: var(--ink-600); }
 .me-achievement strong { font-size: 0.95rem; color: var(--ink-900); }
 .me-achievement-earned { border: 2px solid var(--gold-500); background: var(--cream-100); }
 .me-achievement-state { font-weight: 700; color: var(--green-700); }
+.me-achievement-rare { grid-column: 1 / -1; border: 2px solid var(--gold-600); background: var(--cream-100); }
+.me-achievement-rank { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-600); }
 .me-year { padding-left: 18px; font-size: 0.88rem; color: var(--ink-700); }
 .signup-whoami { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 14px; }
 .signup-whoami .btn-text { padding: 4px 0; text-decoration: underline; }

@@ -187,10 +187,12 @@ change usually needs to be applied to all three HTML files by hand.
 - **«Beskjeder»** (`/api/users/me/messages/`) is everything sent to the volunteer,
   newest first; showing it marks it read (`…/read/` with `up_to`). The section
   stands above «Neste vakt» while something is new.
-- **«Julene dine» and its achievements** come from
-  `/api/users/me/history/`: only vakter one has checked in for, one's own,
-  no ranking. The achievements are defined on the backend and can be
-  switched off (dashboard → Arrangement → Appen).
+- **«Julene dine»** comes from `/api/users/me/history/`: what one has done
+  (vakter, days, hours by the vaktplan, how often each oppgave, arbeidspakke
+  steps and driving stops ticked off) and the achievements. Only vakter one has
+  checked in for, one's own, no ranking. The achievements are defined on the
+  backend and can be switched off (dashboard → Arrangement → Appen); the one
+  marked `rare` («En ekte leder», there every day of a Christmas) is shown apart.
 - **The nudges to install the app** show only when store links are entered
   there (`app_ios_url` / `app_android_url`, https only), and notifications
   are only mentioned when the public event's `app_push` is true.
