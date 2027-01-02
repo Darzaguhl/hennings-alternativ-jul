@@ -68,12 +68,15 @@ min-plan.html        «Min plan»: where a volunteer was told they are placed, w
 css/styles.css       One stylesheet for the whole site, organized in
                      labeled sections (/* ========== Section ========== */)
                      in the same order as index.html's sections
+nyhetsbrev.html      Where the newsletter's confirmation e-mail leads: one button that puts the
+                     address on the list (the signed token is in the #fragment)
+js/nyhetsbrev.js     nyhetsbrev.html only
 js/config.js         Sets window.API_BASE_URL / window.ADMIN_URL. Committed
                      defaults point at preprod (Render overwrites this file
                      per-environment at deploy time — see Gotchas)
 js/main.js           index.html only: year stamp, admin link, nav toggle,
-                     newsletter form (currently a stub, no email service
-                     wired up yet)
+                     newsletter form (hidden unless the server says the list is
+                     set up; the list itself is kept in Resend)
 js/vakt-counts.js    index.html only: the number signed up beside each row under
                      «Vakter» (rows name their vakter in data-vakter)
 js/signup.js         pamelding.html only: the three-step signup (vakter,

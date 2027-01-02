@@ -319,6 +319,7 @@ section[id] {
   border-color: var(--gold-500);
 }
 .newsletter-form .btn { flex-shrink: 0; }
+.newsletter .newsletter-note { margin: 12px 0 0; font-size: 0.8rem; color: var(--ink-600); }
 .newsletter-status {
   margin: 12px 0 0;
   font-size: 0.88rem;
